@@ -11,6 +11,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "dotenv": "^8.2.0",
     "guid": "0.0.12",
     "http-status-codes": "^1.4.0",
     "koa": "^2.12.0",
@@ -31,12 +32,9 @@
   "nodemonConfig": {
     "restarable": "rs",
     "ignore": [
-      "node_modules/**/node_modules"
+      "node_modules",
+      "__tests__"
     ],
-    "delay": "2500",
-    "env": {
-      "NODE_ENV": "development",
-      "PORT": 3000
-    }
+    "delay": "2500"
   }
 }

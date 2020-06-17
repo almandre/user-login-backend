@@ -2,11 +2,14 @@
 const Koa = require('koa');
 const bodyParser = require('koa-body');
 const mongoose = require('mongoose');
+const dotenv = require('dotenv');
+
+dotenv.config();
 
 const jsonError = require('./commons/json-error');
 const userRouter = require('./user/user.router');
 
-mongoose.connect('mongodb://localhost/koa-user-signup', {
+mongoose.connect(process.env.MONGODB_URI, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
 });

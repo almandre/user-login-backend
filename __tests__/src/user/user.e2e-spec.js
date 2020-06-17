@@ -9,9 +9,6 @@ const moment = require('moment');
 const app = require('../../../src/app');
 const User = require('../../../src/user/user.model');
 
-process.env.NODE_ENV = 'test';
-process.env.PORT = 4000;
-
 const request = supertest.agent(app.server);
 
 const dummyUser = {
@@ -35,15 +32,17 @@ describe('Users', () => {
 
     afterAll(async (done) => {
         await User.deleteOne({ _id: dummyUserId }).exec();
+
         mongoose.connection.close();
         app.server.close();
+
         done();
     });
 
-    describe('POST /users', () => {
+    describe('POST /users/signup', () => {
         it('should signup a new user', (done) => {
             request
-                .post('/users')
+                .post('/users/signup')
                 .send(dummyUser)
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.CREATED);
@@ -62,7 +61,7 @@ describe('Users', () => {
 
         it('should check an existing email sign up', async () => {
             await request
-                .post('/users')
+                .post('/users/signup')
                 .send(dummyUser)
                 .expect(httpStatus.NOT_FOUND)
                 .expect('Content-Type', 'application/json; charset=utf-8')
@@ -74,7 +73,7 @@ describe('Users', () => {
             delete inputData.nome;
 
             await request
-                .post('/users')
+                .post('/users/signup')
                 .send(inputData)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
@@ -86,7 +85,7 @@ describe('Users', () => {
             delete inputData.email;
 
             await request
-                .post('/users')
+                .post('/users/signup')
                 .send(inputData)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
@@ -98,7 +97,7 @@ describe('Users', () => {
             delete inputData.senha;
 
             await request
-                .post('/users')
+                .post('/users/signup')
                 .send(inputData)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
@@ -110,7 +109,7 @@ describe('Users', () => {
             delete inputData.telefones;
 
             await request
-                .post('/users')
+                .post('/users/signup')
                 .send(inputData)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
@@ -122,7 +121,7 @@ describe('Users', () => {
             delete inputData.CEP;
 
             await request
-                .post('/users')
+                .post('/users/signup')
                 .send(inputData)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
