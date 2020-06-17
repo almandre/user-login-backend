@@ -50,16 +50,10 @@ async function signin(ctx) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Usuário e/ou senha inválidos');
     }
 
-    // eslint-disable-next-line no-underscore-dangle
-    const conditions = { _id: user._id };
-    const doc = {
-        $set: {
-            token: guid.raw(),
-            ultimo_login: moment().valueOf()
-        }
-    };
+    user.token = guid.raw();
+    user.ultimo_login = moment().valueOf();
 
-    await User.updateOne(conditions, doc);
+    await user.save();
 
     ctx.body = user;
 }

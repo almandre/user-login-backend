@@ -145,7 +145,7 @@ describe('Users', () => {
                     expect(typeof user.data_criacao).toBe('number');
                     expect(typeof user.ultimo_login).toBe('number');
                     expect(user).toMatchObject(dummyUser);
-                    expect(dummyUserToken).not.toBe(user.token);
+                    expect(user.ultimo_login).not.toBe(user.data_criacao);
                     done();
                 });
         });
