@@ -29,8 +29,6 @@ const dummyUser = {
 
 const formatError = (message) => ({ mensagem: message });
 
-const { Types } = mongoose;
-
 describe('Users', () => {
     let dummyUserId;
     let dummyUserToken;
@@ -51,7 +49,7 @@ describe('Users', () => {
                     expect(res.status).toBe(httpStatus.CREATED);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
                     const user = JSON.parse(res.text);
-                    expect(user).toHaveProperty('id');
+                    expect(user).toHaveProperty('_id');
                     expect(user).toHaveProperty('token');
                     expect(user).toHaveProperty('data_criacao');
                     expect(user).toHaveProperty('ultimo_login');
@@ -141,7 +139,7 @@ describe('Users', () => {
                     expect(res.status).toBe(httpStatus.OK);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
                     const user = JSON.parse(res.text);
-                    expect(user).toHaveProperty('id');
+                    expect(user).toHaveProperty('_id');
                     expect(user).toHaveProperty('token');
                     expect(user).toHaveProperty('data_criacao');
                     expect(user).toHaveProperty('ultimo_login');
@@ -187,7 +185,7 @@ describe('Users', () => {
                     expect(res.status).toBe(httpStatus.OK);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
                     const user = JSON.parse(res.text);
-                    expect(user).toHaveProperty('id');
+                    expect(user).toHaveProperty('_id');
                     expect(user).toHaveProperty('token');
                     expect(user).toHaveProperty('data_criacao');
                     expect(user).toHaveProperty('ultimo_login');
@@ -216,7 +214,7 @@ describe('Users', () => {
 
         it('should not find any user', async () => {
             await request
-                .get(`/users/${Types.ObjectId()}`)
+                .get(`/users/${mongoose.Types.ObjectId()}`)
                 .set('token', dummyUserToken)
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')

@@ -21,22 +21,6 @@ async function validate(ctx, user) {
     }
 }
 
-function transform(model) {
-    return {
-        // eslint-disable-next-line no-underscore-dangle
-        id: model._id,
-        nome: model.nome,
-        email: model.email,
-        senha: model.senha,
-        telefones: model.telefones,
-        CEP: model.CEP,
-        token: model.token,
-        data_criacao: model.data_criacao,
-        data_atualizacao: model.data_atualizacao,
-        ultimo_login: model.ultimo_login,
-    };
-}
-
 function validateSessionTime(ctx, lastLoginTimestamp) {
     const lastLoginDate = moment(lastLoginTimestamp);
     const durationInMinutes = moment().diff(lastLoginDate, 'm');
@@ -54,7 +38,7 @@ async function signup(ctx) {
     const user = await new User(req).save();
 
     ctx.status = httpStatus.CREATED;
-    ctx.body = transform(user);
+    ctx.body = user;
 }
 
 async function signin(ctx) {
@@ -77,7 +61,7 @@ async function signin(ctx) {
 
     await User.updateOne(conditions, doc);
 
-    ctx.body = transform(user);
+    ctx.body = user;
 }
 
 async function getUser(ctx) {
@@ -102,7 +86,7 @@ async function getUser(ctx) {
 
     validateSessionTime(ctx, user.ultimo_login);
 
-    ctx.body = transform(user);
+    ctx.body = user;
 }
 
 module.exports = {

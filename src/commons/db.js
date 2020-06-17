@@ -1,7 +1,5 @@
 const httpStatus = require('http-status-codes');
-const mongoose = require('mongoose');
-
-const { Types } = mongoose;
+const { Types } = require('mongoose');
 
 function validateId(ctx, id) {
     if (!Types.ObjectId.isValid(id)) {
