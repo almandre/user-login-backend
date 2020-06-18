@@ -11,6 +11,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "bcrypt": "^5.0.0",
     "dotenv": "^8.2.0",
     "guid": "0.0.12",
     "http-status-codes": "^1.4.0",
@@ -19,7 +20,8 @@
     "koa-json-error": "^3.1.2",
     "koa-router": "^9.0.1",
     "moment": "^2.26.0",
-    "mongoose": "^5.9.19"
+    "mongoose": "^5.9.19",
+    "node": "^10.21.0"
   },
   "devDependencies": {
     "eslint": "^7.2.0",

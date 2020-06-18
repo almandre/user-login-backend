@@ -1,11 +1,13 @@
 const httpStatus = require('http-status-codes');
 const guid = require('guid');
 const moment = require('moment');
+const bcrypt = require('bcrypt');
 
 const User = require('./user.model');
 const commons = require('../commons');
 
 const maximumSessionTime = 30;
+const saltRounds = 10;
 
 async function validate(ctx, user) {
     if (!user.nome) ctx.throw(httpStatus.BAD_REQUEST, 'Nome não informado');
@@ -31,11 +33,17 @@ function validateSessionTime(ctx, lastLoginTimestamp) {
 }
 
 async function signup(ctx) {
-    const req = ctx.request.body;
+    const req = { ...ctx.request.body };
 
     await validate(ctx, req);
 
-    const user = await new User(req).save();
+    req.senha = await bcrypt.hash(req.senha, saltRounds);
+
+    const res = { ...await new User(req).save() };
+
+    // eslint-disable-next-line no-underscore-dangle
+    const user = res._doc;
+    delete user.senha;
 
     ctx.status = httpStatus.CREATED;
     ctx.body = user;
@@ -44,16 +52,34 @@ async function signup(ctx) {
 async function signin(ctx) {
     const req = ctx.request.body;
 
-    const user = await User.findOne({ email: req.email, senha: req.senha });
+    if (!req.email) {
+        ctx.throw(httpStatus.BAD_REQUEST, 'E-mail não informado');
+    }
 
-    if (!user) {
+    if (!req.senha) {
+        ctx.throw(httpStatus.BAD_REQUEST, 'Senha não informado');
+    }
+
+    const res = await User.findOne({ email: req.email });
+
+    if (!res) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Usuário e/ou senha inválidos');
     }
 
-    user.token = guid.raw();
-    user.ultimo_login = moment().valueOf();
+    const isValid = await bcrypt.compare(req.senha, res.senha);
 
-    await user.save();
+    if (!isValid) {
+        ctx.throw(httpStatus.UNAUTHORIZED, 'Usuário e/ou senha inválidos');
+    }
+
+    res.token = guid.raw();
+    res.ultimo_login = moment().valueOf();
+
+    await res.save();
+
+    // eslint-disable-next-line no-underscore-dangle
+    const user = res._doc;
+    delete user.senha;
 
     ctx.body = user;
 }
@@ -68,19 +94,23 @@ async function getUser(ctx) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Não autorizado');
     }
 
-    const user = await User.findOne({ _id: userId });
+    const res = await User.findOne({ _id: userId });
 
-    if (!user) {
+    if (!res) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Não autorizado');
     }
+
+    // eslint-disable-next-line no-underscore-dangle
+    const user = res._doc;
+    delete user.senha;
 
     if (user.token !== token) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Não autorizado');
     }
 
-    validateSessionTime(ctx, user.ultimo_login);
+    validateSessionTime(ctx, res.ultimo_login);
 
-    ctx.body = user;
+    ctx.body = res;
 }
 
 module.exports = {

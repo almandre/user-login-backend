@@ -29,6 +29,12 @@ const formatError = (message) => ({ mensagem: message });
 describe('Users', () => {
     let dummyUserId;
     let dummyUserToken;
+    let dummyUserResponse;
+
+    beforeAll(() => {
+        dummyUserResponse = { ...dummyUser };
+        delete dummyUserResponse.senha;
+    });
 
     afterAll(async (done) => {
         await User.deleteOne({ _id: dummyUserId }).exec();
@@ -47,6 +53,7 @@ describe('Users', () => {
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.CREATED);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
+
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
                     expect(user).toHaveProperty('token');
@@ -54,7 +61,9 @@ describe('Users', () => {
                     expect(user).toHaveProperty('ultimo_login');
                     expect(typeof user.data_criacao).toBe('number');
                     expect(typeof user.ultimo_login).toBe('number');
-                    expect(user).toMatchObject(dummyUser);
+                    expect(user).not.toHaveProperty('senha');
+                    expect(user).toMatchObject(dummyUserResponse);
+
                     done();
                 });
         });
@@ -137,6 +146,7 @@ describe('Users', () => {
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.OK);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
+
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
                     expect(user).toHaveProperty('token');
@@ -144,10 +154,21 @@ describe('Users', () => {
                     expect(user).toHaveProperty('ultimo_login');
                     expect(typeof user.data_criacao).toBe('number');
                     expect(typeof user.ultimo_login).toBe('number');
-                    expect(user).toMatchObject(dummyUser);
+                    expect(user).not.toHaveProperty('senha');
+                    expect(user).toMatchObject(dummyUserResponse);
                     expect(user.ultimo_login).not.toBe(user.data_criacao);
+
                     done();
                 });
+        });
+
+        it('should require the user email', async () => {
+            await request
+                .post('/users/signin')
+                .send({ senha: dummyUser.senha })
+                .expect(httpStatus.BAD_REQUEST)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('E-mail não informado'));
         });
 
         it('should invalid the email', async () => {
@@ -157,6 +178,15 @@ describe('Users', () => {
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('Usuário e/ou senha inválidos'));
+        });
+
+        it('should require the user password', async () => {
+            await request
+                .post('/users/signin')
+                .send({ email: dummyUser.email })
+                .expect(httpStatus.BAD_REQUEST)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('Senha não informado'));
         });
 
         it('should invalid the password', async () => {
@@ -183,6 +213,7 @@ describe('Users', () => {
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.OK);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
+
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
                     expect(user).toHaveProperty('token');
@@ -190,7 +221,9 @@ describe('Users', () => {
                     expect(user).toHaveProperty('ultimo_login');
                     expect(typeof user.data_criacao).toBe('number');
                     expect(typeof user.ultimo_login).toBe('number');
-                    expect(user).toMatchObject(dummyUser);
+                    expect(user).not.toHaveProperty('senha');
+                    expect(user).toMatchObject(dummyUserResponse);
+
                     done();
                 });
         });
