@@ -138,10 +138,10 @@ describe('Users', () => {
         });
     });
 
-    describe('POST /users/signin', () => {
-        it('should signin the user', (done) => {
+    describe('POST /users/login', () => {
+        it('should login the user', (done) => {
             request
-                .post('/users/signin')
+                .post('/users/login')
                 .send({ email: dummyUser.email, senha: dummyUser.senha })
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.OK);
@@ -164,7 +164,7 @@ describe('Users', () => {
 
         it('should require the user email', async () => {
             await request
-                .post('/users/signin')
+                .post('/users/login')
                 .send({ senha: dummyUser.senha })
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
@@ -173,7 +173,7 @@ describe('Users', () => {
 
         it('should invalid the email', async () => {
             await request
-                .post('/users/signin')
+                .post('/users/login')
                 .send({ email: 'Invalid email', senha: dummyUser.senha })
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
@@ -182,7 +182,7 @@ describe('Users', () => {
 
         it('should require the user password', async () => {
             await request
-                .post('/users/signin')
+                .post('/users/login')
                 .send({ email: dummyUser.email })
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
@@ -191,7 +191,7 @@ describe('Users', () => {
 
         it('should invalid the password', async () => {
             await request
-                .post('/users/signin')
+                .post('/users/login')
                 .send({ email: dummyUser.email, senha: 'Invalid password' })
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
