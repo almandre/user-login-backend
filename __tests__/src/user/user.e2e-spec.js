@@ -12,16 +12,16 @@ const User = require('../../../src/user/user.model');
 const request = supertest.agent(app.server);
 
 const dummyUser = {
-    nome: 'User 1',
+    name: 'User 1',
     email: 'user1@xpto.com',
-    senha: '123456',
-    telefones: [
+    password: '123456',
+    phones: [
         {
-            numero: 123456789,
-            ddd: 11
+            number: 123456789,
+            area_code: 11
         }
     ],
-    CEP: '12345-678'
+    zip_code: '12345-678'
 };
 
 const formatError = (message) => ({ mensagem: message });
@@ -33,7 +33,7 @@ describe('Users', () => {
 
     beforeAll(() => {
         dummyUserResponse = { ...dummyUser };
-        delete dummyUserResponse.senha;
+        delete dummyUserResponse.password;
     });
 
     afterAll(async (done) => {
@@ -57,11 +57,11 @@ describe('Users', () => {
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
                     expect(user).toHaveProperty('token');
-                    expect(user).toHaveProperty('data_criacao');
-                    expect(user).toHaveProperty('ultimo_login');
-                    expect(typeof user.data_criacao).toBe('number');
-                    expect(typeof user.ultimo_login).toBe('number');
-                    expect(user).not.toHaveProperty('senha');
+                    expect(user).toHaveProperty('date_created');
+                    expect(user).toHaveProperty('last_login');
+                    expect(typeof user.date_created).toBe('number');
+                    expect(typeof user.last_login).toBe('number');
+                    expect(user).not.toHaveProperty('password');
                     expect(user).toMatchObject(dummyUserResponse);
 
                     done();
@@ -74,19 +74,19 @@ describe('Users', () => {
                 .send(dummyUser)
                 .expect(httpStatus.NOT_FOUND)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('E-mail já existente'));
+                .expect(formatError('Existing email'));
         });
 
         it('should require the user name', async () => {
             const inputData = { ...dummyUser };
-            delete inputData.nome;
+            delete inputData.name;
 
             await request
                 .post('/users/signup')
                 .send(inputData)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Nome não informado'));
+                .expect(formatError('Name required'));
         });
 
         it('should require the user email', async () => {
@@ -98,43 +98,43 @@ describe('Users', () => {
                 .send(inputData)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('E-mail não informado'));
+                .expect(formatError('Email required'));
         });
 
         it('should require the user password', async () => {
             const inputData = { ...dummyUser };
-            delete inputData.senha;
+            delete inputData.password;
 
             await request
                 .post('/users/signup')
                 .send(inputData)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Senha não informado'));
+                .expect(formatError('Password required'));
         });
 
         it('should require the user telephone', async () => {
             const inputData = { ...dummyUser };
-            delete inputData.telefones;
+            delete inputData.phones;
 
             await request
                 .post('/users/signup')
                 .send(inputData)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Telefone não informado'));
+                .expect(formatError('Phone required'));
         });
 
-        it('should require the user CEP', async () => {
+        it('should require the user zip code', async () => {
             const inputData = { ...dummyUser };
-            delete inputData.CEP;
+            delete inputData.zip_code;
 
             await request
                 .post('/users/signup')
                 .send(inputData)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('CEP não informado'));
+                .expect(formatError('Zip code required'));
         });
     });
 
@@ -142,7 +142,7 @@ describe('Users', () => {
         it('should login the user', (done) => {
             request
                 .post('/users/login')
-                .send({ email: dummyUser.email, senha: dummyUser.senha })
+                .send({ email: dummyUser.email, password: dummyUser.password })
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.OK);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
@@ -150,13 +150,13 @@ describe('Users', () => {
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
                     expect(user).toHaveProperty('token');
-                    expect(user).toHaveProperty('data_criacao');
-                    expect(user).toHaveProperty('ultimo_login');
-                    expect(typeof user.data_criacao).toBe('number');
-                    expect(typeof user.ultimo_login).toBe('number');
-                    expect(user).not.toHaveProperty('senha');
+                    expect(user).toHaveProperty('date_created');
+                    expect(user).toHaveProperty('last_login');
+                    expect(typeof user.date_created).toBe('number');
+                    expect(typeof user.last_login).toBe('number');
+                    expect(user).not.toHaveProperty('password');
                     expect(user).toMatchObject(dummyUserResponse);
-                    expect(user.ultimo_login).not.toBe(user.data_criacao);
+                    expect(user.last_login).not.toBe(user.date_created);
 
                     done();
                 });
@@ -165,19 +165,19 @@ describe('Users', () => {
         it('should require the user email', async () => {
             await request
                 .post('/users/login')
-                .send({ senha: dummyUser.senha })
+                .send({ password: dummyUser.password })
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('E-mail não informado'));
+                .expect(formatError('Email required'));
         });
 
         it('should invalid the email', async () => {
             await request
                 .post('/users/login')
-                .send({ email: 'Invalid email', senha: dummyUser.senha })
+                .send({ email: 'Invalid email', password: dummyUser.password })
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Usuário e/ou senha inválidos'));
+                .expect(formatError('Invalid user or password'));
         });
 
         it('should require the user password', async () => {
@@ -186,16 +186,16 @@ describe('Users', () => {
                 .send({ email: dummyUser.email })
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Senha não informado'));
+                .expect(formatError('Password required'));
         });
 
         it('should invalid the password', async () => {
             await request
                 .post('/users/login')
-                .send({ email: dummyUser.email, senha: 'Invalid password' })
+                .send({ email: dummyUser.email, password: 'Invalid password' })
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Usuário e/ou senha inválidos'));
+                .expect(formatError('Invalid user or password'));
         });
     });
 
@@ -217,11 +217,11 @@ describe('Users', () => {
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
                     expect(user).toHaveProperty('token');
-                    expect(user).toHaveProperty('data_criacao');
-                    expect(user).toHaveProperty('ultimo_login');
-                    expect(typeof user.data_criacao).toBe('number');
-                    expect(typeof user.ultimo_login).toBe('number');
-                    expect(user).not.toHaveProperty('senha');
+                    expect(user).toHaveProperty('date_created');
+                    expect(user).toHaveProperty('last_login');
+                    expect(typeof user.date_created).toBe('number');
+                    expect(typeof user.last_login).toBe('number');
+                    expect(user).not.toHaveProperty('password');
                     expect(user).toMatchObject(dummyUserResponse);
 
                     done();
@@ -241,7 +241,7 @@ describe('Users', () => {
                 .get(`/users/${dummyUserId}`)
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Não autorizado'));
+                .expect(formatError('Access not allowed'));
         });
 
         it('should not find any user', async () => {
@@ -250,7 +250,7 @@ describe('Users', () => {
                 .set('token', dummyUserToken)
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Não autorizado'));
+                .expect(formatError('Access not allowed'));
         });
 
         it('should invalid the user token', async () => {
@@ -259,7 +259,7 @@ describe('Users', () => {
                 .set('token', guid.raw())
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Não autorizado'));
+                .expect(formatError('Access not allowed'));
         });
 
         it('should expire the user token', async () => {
@@ -267,7 +267,7 @@ describe('Users', () => {
             lastLogin.subtract(30, 'minutes');
 
             const conditions = { _id: dummyUserId };
-            const doc = { $set: { ultimo_login: lastLogin.valueOf() } };
+            const doc = { $set: { last_login: lastLogin.valueOf() } };
 
             await User.updateOne(conditions, doc);
 
@@ -276,7 +276,7 @@ describe('Users', () => {
                 .set('token', dummyUserToken)
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Sessão inválida'));
+                .expect(formatError('Invalid Session'));
         });
     });
 

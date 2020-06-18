@@ -8,18 +8,18 @@ const signupDate = moment().valueOf();
 
 const UserSchema = new Schema({
     id: { type: Schema.Types.ObjectId },
-    nome: { type: String },
+    name: { type: String },
     email: { type: String },
-    senha: { type: String },
-    telefones: [{
-        numero: { type: Number },
-        ddd: { type: Number }
+    password: { type: String },
+    phones: [{
+        number: { type: Number },
+        area_code: { type: Number }
     }],
-    CEP: { type: String },
+    zip_code: { type: String },
     token: { type: String, default: guid.raw() },
-    data_criacao: { type: Number, default: signupDate },
-    data_atualizacao: { type: Number },
-    ultimo_login: { type: Number, default: signupDate }
+    date_created: { type: Number, default: signupDate },
+    date_modified: { type: Number },
+    last_login: { type: Number, default: signupDate }
 });
 
 module.exports = mongoose.model('User', UserSchema);

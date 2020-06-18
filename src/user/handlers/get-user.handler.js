@@ -12,7 +12,7 @@ function validateSessionTime(ctx, lastLoginTimestamp) {
     const durationInMinutes = moment().diff(lastLoginDate, 'm');
 
     if (durationInMinutes >= maximumSessionTime) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Sessão inválida');
+        ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid Session');
     }
 }
 
@@ -23,20 +23,20 @@ async function handler(ctx) {
     commons.db.validateId(ctx, userId);
 
     if (!token) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Não autorizado');
+        ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
     }
 
     const user = await User.findOne({ _id: userId });
 
     if (!user) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Não autorizado');
+        ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
     }
 
     if (user.token !== token) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Não autorizado');
+        ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
     }
 
-    validateSessionTime(ctx, user.ultimo_login);
+    validateSessionTime(ctx, user.last_login);
 
     ctx.body = baseHandler.removePassword(user);
 }
