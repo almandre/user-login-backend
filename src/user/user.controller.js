@@ -32,6 +32,14 @@ function validateSessionTime(ctx, lastLoginTimestamp) {
     }
 }
 
+function removePassword(user) {
+    // eslint-disable-next-line no-underscore-dangle
+    const res = { ...user._doc };
+    delete res.senha;
+
+    return res;
+}
+
 async function signup(ctx) {
     const req = { ...ctx.request.body };
 
@@ -39,14 +47,11 @@ async function signup(ctx) {
 
     req.senha = await bcrypt.hash(req.senha, saltRounds);
 
-    const res = { ...await new User(req).save() };
-
-    // eslint-disable-next-line no-underscore-dangle
-    const user = res._doc;
-    delete user.senha;
+    const user = await new User(req).save();
 
     ctx.status = httpStatus.CREATED;
-    ctx.body = user;
+
+    ctx.body = removePassword(user);
 }
 
 async function signin(ctx) {
@@ -60,28 +65,24 @@ async function signin(ctx) {
         ctx.throw(httpStatus.BAD_REQUEST, 'Senha não informado');
     }
 
-    const res = await User.findOne({ email: req.email });
+    const user = await User.findOne({ email: req.email });
 
-    if (!res) {
+    if (!user) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Usuário e/ou senha inválidos');
     }
 
-    const isValid = await bcrypt.compare(req.senha, res.senha);
+    const isValid = await bcrypt.compare(req.senha, user.senha);
 
     if (!isValid) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Usuário e/ou senha inválidos');
     }
 
-    res.token = guid.raw();
-    res.ultimo_login = moment().valueOf();
+    user.token = guid.raw();
+    user.ultimo_login = moment().valueOf();
 
-    await res.save();
+    await user.save();
 
-    // eslint-disable-next-line no-underscore-dangle
-    const user = res._doc;
-    delete user.senha;
-
-    ctx.body = user;
+    ctx.body = removePassword(user);
 }
 
 async function getUser(ctx) {
@@ -94,23 +95,19 @@ async function getUser(ctx) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Não autorizado');
     }
 
-    const res = await User.findOne({ _id: userId });
+    const user = await User.findOne({ _id: userId });
 
-    if (!res) {
+    if (!user) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Não autorizado');
     }
-
-    // eslint-disable-next-line no-underscore-dangle
-    const user = res._doc;
-    delete user.senha;
 
     if (user.token !== token) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Não autorizado');
     }
 
-    validateSessionTime(ctx, res.ultimo_login);
+    validateSessionTime(ctx, user.ultimo_login);
 
-    ctx.body = res;
+    ctx.body = removePassword(user);
 }
 
 module.exports = {

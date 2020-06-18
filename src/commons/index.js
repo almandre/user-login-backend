@@ -1,3 +1,4 @@
 const db = require('./db');
+const error = require('./error');
 
-module.exports = { db };
+module.exports = { error, db };
