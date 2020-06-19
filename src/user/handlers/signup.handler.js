@@ -2,7 +2,6 @@ const httpStatus = require('http-status-codes');
 const bcrypt = require('bcrypt');
 
 const User = require('../user.model');
-const baseHandler = require('./base.handler');
 
 const saltRounds = 10;
 
@@ -20,18 +19,12 @@ async function validate(ctx, user) {
     }
 }
 
-async function handler(ctx) {
-    const req = { ...ctx.request.body };
+async function exec(ctx, req) {
+    const doc = { ...req };
 
-    await validate(ctx, req);
+    doc.password = await bcrypt.hash(req.password, saltRounds);
 
-    req.password = await bcrypt.hash(req.password, saltRounds);
-
-    const user = await new User(req).save();
-
-    ctx.status = httpStatus.CREATED;
-
-    ctx.body = baseHandler.removePassword(user);
+    return new User(doc).save();
 }
 
-module.exports = { handler };
+module.exports = { validate, exec };

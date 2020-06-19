@@ -3,7 +3,6 @@ const moment = require('moment');
 
 const User = require('../user.model');
 const commons = require('../../commons');
-const baseHandler = require('./base.handler');
 
 const maximumSessionTime = 30;
 
@@ -16,31 +15,34 @@ function validateSessionTime(ctx, lastLoginTimestamp) {
     }
 }
 
-async function handler(ctx) {
-    const { token } = ctx.request.header;
-    const userId = ctx.params.id;
+function validateAccess(ctx, user, token) {
+    if (user) {
+        if (user.token === token) {
+            return;
+        }
+    }
 
-    commons.db.validateId(ctx, userId);
+    ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
+}
+
+function validate(ctx, id, token) {
+    if (!commons.db.isValidId(id)) {
+        ctx.throw(httpStatus.BAD_REQUEST, 'Invalid id');
+    }
 
     if (!token) {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
     }
+}
 
-    const user = await User.findOne({ _id: userId });
+async function exec(ctx, id, token) {
+    const user = await User.findOne({ _id: id });
 
-    if (!user) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
-    }
-
-    if (user.token !== token) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
-    }
+    validateAccess(ctx, user, token);
 
     validateSessionTime(ctx, user.last_login);
 
-    ctx.body = baseHandler.removePassword(user);
+    return user;
 }
 
-module.exports = {
-    handler
-};
+module.exports = { validate, exec };

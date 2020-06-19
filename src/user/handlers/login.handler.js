@@ -4,11 +4,20 @@ const moment = require('moment');
 const bcrypt = require('bcrypt');
 
 const User = require('../user.model');
-const baseHandler = require('./base.handler');
 
-async function handler(ctx) {
-    const req = ctx.request.body;
+async function validateLogin(ctx, user, req) {
+    if (user) {
+        const isValid = await bcrypt.compare(req.password, user.password);
 
+        if (isValid) {
+            return;
+        }
+    }
+
+    ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid user or password');
+}
+
+function validate(ctx, req) {
     if (!req.email) {
         ctx.throw(httpStatus.BAD_REQUEST, 'Email required');
     }
@@ -16,25 +25,17 @@ async function handler(ctx) {
     if (!req.password) {
         ctx.throw(httpStatus.BAD_REQUEST, 'Password required');
     }
+}
 
+async function exec(ctx, req) {
     const user = await User.findOne({ email: req.email });
 
-    if (!user) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid user or password');
-    }
-
-    const isValid = await bcrypt.compare(req.password, user.password);
-
-    if (!isValid) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid user or password');
-    }
+    await validateLogin(ctx, user, req);
 
     user.token = guid.raw();
     user.last_login = moment().valueOf();
 
-    await user.save();
-
-    ctx.body = baseHandler.removePassword(user);
+    return await user.save();
 }
 
-module.exports = { handler };
+module.exports = { validate, exec };

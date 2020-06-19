@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
-const httpStatus = require('http-status-codes');
+
+const { Types } = mongoose;
 
 function connect() {
     mongoose.connect(process.env.MONGODB_URI, {
@@ -8,10 +9,8 @@ function connect() {
     });
 }
 
-function validateId(ctx, id) {
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-        ctx.throw(httpStatus.BAD_REQUEST, 'Invalid id');
-    }
+function isValidId(id) {
+    return Types.ObjectId.isValid(id);
 }
 
-module.exports = { connect, validateId };
+module.exports = { connect, isValidId };

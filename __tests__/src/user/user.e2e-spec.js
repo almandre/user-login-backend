@@ -37,7 +37,7 @@ describe('Users', () => {
     });
 
     afterAll(async (done) => {
-        await User.deleteOne({ _id: dummyUserId }).exec();
+        await User.deleteMany({ }).exec();
 
         mongoose.connection.close();
         app.server.close();
