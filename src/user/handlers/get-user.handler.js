@@ -36,7 +36,7 @@ function validate(ctx, id, token) {
 }
 
 async function exec(ctx, id, token) {
-    const user = await User.findOne({ _id: id });
+    const user = await User.findOne({ _id: id }, { password: 0 });
 
     validateAccess(ctx, user, token);
 

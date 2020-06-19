@@ -24,7 +24,12 @@ async function exec(ctx, req) {
 
     doc.password = await bcrypt.hash(req.password, saltRounds);
 
-    return new User(doc).save();
+    const user = await new User(doc).save();
+
+    // eslint-disable-next-line no-underscore-dangle
+    delete user._doc.password;
+
+    return user;
 }
 
 module.exports = { validate, exec };

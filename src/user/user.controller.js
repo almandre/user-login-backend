@@ -4,14 +4,6 @@ const signupHandler = require('./handlers/signup.handler');
 const loginHandler = require('./handlers/login.handler');
 const getUserHandler = require('./handlers/get-user.handler');
 
-function removePassword(ctx, user) {
-    // eslint-disable-next-line no-underscore-dangle
-    const res = { ...user._doc };
-    delete res.password;
-
-    return res;
-}
-
 async function signup(ctx) {
     const req = ctx.request.body;
 
@@ -19,7 +11,7 @@ async function signup(ctx) {
 
     const user = await signupHandler.exec(ctx, req);
 
-    ctx.body = removePassword(ctx, user);
+    ctx.body = user;
 
     ctx.status = httpStatus.CREATED;
 }
@@ -31,7 +23,7 @@ async function login(ctx) {
 
     const user = await loginHandler.exec(ctx, req);
 
-    ctx.body = removePassword(ctx, user);
+    ctx.body = user;
 }
 
 async function getUser(ctx) {
@@ -42,7 +34,7 @@ async function getUser(ctx) {
 
     const user = await getUserHandler.exec(ctx, id, token);
 
-    ctx.body = removePassword(ctx, user);
+    ctx.body = user;
 }
 
 module.exports = { signup, login, getUser };

@@ -35,7 +35,12 @@ async function exec(ctx, req) {
     user.token = guid.raw();
     user.last_login = moment().valueOf();
 
-    return await user.save();
+    await user.save();
+
+    // eslint-disable-next-line no-underscore-dangle
+    delete user._doc.password;
+
+    return user;
 }
 
 module.exports = { validate, exec };
