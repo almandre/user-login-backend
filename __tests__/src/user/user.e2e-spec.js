@@ -37,7 +37,7 @@ describe('Users', () => {
     });
 
     afterAll(async (done) => {
-        await User.deleteMany({ }).exec();
+        await User.deleteMany({ _id: dummyUserId }).exec();
 
         mongoose.connection.close();
         app.server.close();
@@ -84,9 +84,9 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(inputData)
-                .expect(httpStatus.BAD_REQUEST)
+                .expect(httpStatus.INTERNAL_SERVER_ERROR)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Name required'));
+                .expect(formatError('"name" is required'));
         });
 
         it('should require the user email', async () => {
@@ -96,9 +96,9 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(inputData)
-                .expect(httpStatus.BAD_REQUEST)
+                .expect(httpStatus.INTERNAL_SERVER_ERROR)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Email required'));
+                .expect(formatError('"email" is required'));
         });
 
         it('should require the user password', async () => {
@@ -108,9 +108,9 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(inputData)
-                .expect(httpStatus.BAD_REQUEST)
+                .expect(httpStatus.INTERNAL_SERVER_ERROR)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Password required'));
+                .expect(formatError('"password" is required'));
         });
 
         it('should require the user telephone', async () => {
@@ -120,9 +120,9 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(inputData)
-                .expect(httpStatus.BAD_REQUEST)
+                .expect(httpStatus.INTERNAL_SERVER_ERROR)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Phone required'));
+                .expect(formatError('"phones" is required'));
         });
 
         it('should require the user zip code', async () => {
@@ -132,14 +132,14 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(inputData)
-                .expect(httpStatus.BAD_REQUEST)
+                .expect(httpStatus.INTERNAL_SERVER_ERROR)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Zip code required'));
+                .expect(formatError('"zip_code" is required'));
         });
     });
 
     describe('POST /users/login', () => {
-        it('should login the user', (done) => {
+        it('should login to the application', (done) => {
             request
                 .post('/users/login')
                 .send({ email: dummyUser.email, password: dummyUser.password })
@@ -166,9 +166,9 @@ describe('Users', () => {
             await request
                 .post('/users/login')
                 .send({ password: dummyUser.password })
-                .expect(httpStatus.BAD_REQUEST)
+                .expect(httpStatus.INTERNAL_SERVER_ERROR)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Email required'));
+                .expect(formatError('"email" is required'));
         });
 
         it('should invalid the email', async () => {
@@ -184,9 +184,9 @@ describe('Users', () => {
             await request
                 .post('/users/login')
                 .send({ email: dummyUser.email })
-                .expect(httpStatus.BAD_REQUEST)
+                .expect(httpStatus.INTERNAL_SERVER_ERROR)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Password required'));
+                .expect(formatError('"email" missing required peer "password"'));
         });
 
         it('should invalid the password', async () => {

@@ -17,16 +17,6 @@ async function validateLogin(ctx, user, req) {
     ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid user or password');
 }
 
-function validate(ctx, req) {
-    if (!req.email) {
-        ctx.throw(httpStatus.BAD_REQUEST, 'Email required');
-    }
-
-    if (!req.password) {
-        ctx.throw(httpStatus.BAD_REQUEST, 'Password required');
-    }
-}
-
 async function exec(ctx, req) {
     const user = await User.findOne({ email: req.email });
 
@@ -43,4 +33,4 @@ async function exec(ctx, req) {
     return user;
 }
 
-module.exports = { validate, exec };
+module.exports = { exec };

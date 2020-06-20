@@ -5,13 +5,7 @@ const User = require('../user.model');
 
 const saltRounds = 10;
 
-async function validate(ctx, user) {
-    if (!user.name) ctx.throw(httpStatus.BAD_REQUEST, 'Name required');
-    if (!user.email) ctx.throw(httpStatus.BAD_REQUEST, 'Email required');
-    if (!user.password) ctx.throw(httpStatus.BAD_REQUEST, 'Password required');
-    if (!user.phones) ctx.throw(httpStatus.BAD_REQUEST, 'Phone required');
-    if (!user.zip_code) ctx.throw(httpStatus.BAD_REQUEST, 'Zip code required');
-
+async function isExistingEmail(ctx, user) {
     const foundUser = await User.findOne({ email: user.email });
 
     if (foundUser) {
@@ -20,6 +14,8 @@ async function validate(ctx, user) {
 }
 
 async function exec(ctx, req) {
+    await isExistingEmail(ctx, req);
+
     const doc = { ...req };
 
     doc.password = await bcrypt.hash(req.password, saltRounds);
@@ -32,4 +28,4 @@ async function exec(ctx, req) {
     return user;
 }
 
-module.exports = { validate, exec };
+module.exports = { exec };
