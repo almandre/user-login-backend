@@ -1,7 +1,7 @@
 const httpStatus = require('http-status-codes');
-const guid = require('guid');
 const moment = require('moment');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
 const User = require('../user.model');
 
@@ -17,21 +17,23 @@ async function validateLogin(ctx, user, password) {
     ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid user or password');
 }
 
-async function exec(ctx, email, password) {
+async function login(ctx, email, password) {
     const cond = { email };
     const projection = { password: 0, __v: 0 };
-    const options = { new: true, projection };
+    const queryOptions = { new: true, projection };
+    const signOptions = { expiresIn: 1800000 };
 
     let user = await User.findOne(cond);
 
     await validateLogin(ctx, user, password);
 
-    user.token = guid.raw();
+    // eslint-disable-next-line no-underscore-dangle
+    user.token = jwt.sign(user._doc, 'secret', signOptions);
     user.last_login = moment().valueOf();
 
-    user = await User.findOneAndUpdate(cond, user, options);
+    user = await User.findOneAndUpdate(cond, user, queryOptions);
 
     return user;
 }
 
-module.exports = { exec };
+module.exports = login;

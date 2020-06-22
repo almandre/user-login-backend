@@ -20,6 +20,7 @@ module.exports = {
       'comma-dangle': 0,
       indent: 0,
       'eol-last': 0,
-      'no-return-await': 0
+      'no-return-await': 0,
+      'dot-notation': 0
     },
 };

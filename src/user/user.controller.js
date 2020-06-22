@@ -1,13 +1,14 @@
+/* eslint-disable no-underscore-dangle */
 const httpStatus = require('http-status-codes');
 
-const signupHandler = require('./handlers/signup.handler');
-const loginHandler = require('./handlers/login.handler');
-const getUserHandler = require('./handlers/get-user.handler');
+const _signup = require('./handlers/signup.handler');
+const _login = require('./handlers/login.handler');
+const _getUser = require('./handlers/get-user.handler');
 
 async function signup(ctx) {
     const req = ctx.request.body;
 
-    const user = await signupHandler.exec(ctx, req);
+    const user = await _signup(ctx, req);
 
     ctx.body = user;
 
@@ -17,16 +18,15 @@ async function signup(ctx) {
 async function login(ctx) {
     const req = ctx.request.body;
 
-    const user = await loginHandler.exec(ctx, req.email, req.password);
+    const user = await _login(ctx, req.email, req.password);
 
     ctx.body = user;
 }
 
 async function getUser(ctx) {
     const { id } = ctx.params;
-    const { token } = ctx.request.header;
 
-    const user = await getUserHandler.exec(ctx, id, token);
+    const user = await _getUser(ctx, id);
 
     ctx.body = user;
 }

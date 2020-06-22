@@ -3,7 +3,7 @@
 const supertest = require('supertest');
 const httpStatus = require('http-status-codes');
 const mongoose = require('mongoose');
-const guid = require('guid');
+const jwt = require('jsonwebtoken');
 const moment = require('moment');
 
 const app = require('../../../src/app');
@@ -209,7 +209,7 @@ describe('Users', () => {
         it('should get the user data', async (done) => {
             request
                 .get(`/users/${dummyUserId}`)
-                .set('token', dummyUserToken)
+                .set('Token', dummyUserToken)
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.OK);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
@@ -231,6 +231,7 @@ describe('Users', () => {
         it('should invalid user id', async () => {
             await request
                 .get('/users/0')
+                .set('Token', dummyUserToken)
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('Invalid id'));
@@ -247,16 +248,16 @@ describe('Users', () => {
         it('should not find any user', async () => {
             await request
                 .get(`/users/${mongoose.Types.ObjectId()}`)
-                .set('token', dummyUserToken)
-                .expect(httpStatus.UNAUTHORIZED)
+                .set('Token', dummyUserToken)
+                .expect(httpStatus.NOT_FOUND)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Access not allowed'));
+                .expect(formatError('User not found'));
         });
 
         it('should invalid the user token', async () => {
             await request
                 .get(`/users/${dummyUserId}`)
-                .set('token', guid.raw())
+                .set('Token', jwt.sign({}, 'wrong-secret'))
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('Access not allowed'));
@@ -273,7 +274,7 @@ describe('Users', () => {
 
             await request
                 .get(`/users/${dummyUserId}`)
-                .set('token', dummyUserToken)
+                .set('Token', dummyUserToken)
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('Invalid Session'));

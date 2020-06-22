@@ -14,24 +14,22 @@ function validateSessionTime(ctx, lastLoginTimestamp) {
     }
 }
 
-function validateAccess(ctx, user, token) {
+function userExist(ctx, user) {
     if (user) {
-        if (user.token === token) {
-            return;
-        }
+        return;
     }
 
-    ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
+    ctx.throw(httpStatus.NOT_FOUND, 'User not found');
 }
 
-async function exec(ctx, id, token) {
+async function getUser(ctx, id) {
     const user = await User.findOne({ _id: id }, { password: 0, __v: 0 });
 
-    validateAccess(ctx, user, token);
+    userExist(ctx, user);
 
     validateSessionTime(ctx, user.last_login);
 
     return user;
 }
 
-module.exports = { exec };
+module.exports = getUser;
