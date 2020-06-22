@@ -1,16 +1,11 @@
 const mongoose = require('mongoose');
 
-const { Types } = mongoose;
-
-function connect() {
-    mongoose.connect(process.env.MONGODB_URI, {
+function connect(uri) {
+    mongoose.connect(uri, {
         useNewUrlParser: true,
         useUnifiedTopology: true,
+        useFindAndModify: false
     });
 }
 
-function isValidId(id) {
-    return Types.ObjectId.isValid(id);
-}
-
-module.exports = { connect, isValidId };
+module.exports = { connect };

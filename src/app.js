@@ -7,7 +7,7 @@ const commons = require('./commons');
 const userRouter = require('./user/user.router');
 
 dotenv.config();
-commons.db.connect();
+commons.db.connect(process.env.MONGODB_URI);
 
 const app = new Koa();
 

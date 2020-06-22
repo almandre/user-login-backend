@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 const httpStatus = require('http-status-codes');
 const bcrypt = require('bcrypt');
 
@@ -5,8 +6,8 @@ const User = require('../user.model');
 
 const saltRounds = 10;
 
-async function isExistingEmail(ctx, user) {
-    const foundUser = await User.findOne({ email: user.email });
+async function isExistingEmail(ctx, email) {
+    const foundUser = await User.findOne({ email });
 
     if (foundUser) {
         ctx.throw(httpStatus.NOT_FOUND, 'Existing email');
@@ -14,7 +15,7 @@ async function isExistingEmail(ctx, user) {
 }
 
 async function exec(ctx, req) {
-    await isExistingEmail(ctx, req);
+    await isExistingEmail(ctx, req.email);
 
     const doc = { ...req };
 
@@ -22,8 +23,8 @@ async function exec(ctx, req) {
 
     const user = await new User(doc).save();
 
-    // eslint-disable-next-line no-underscore-dangle
     delete user._doc.password;
+    delete user._doc.__v;
 
     return user;
 }

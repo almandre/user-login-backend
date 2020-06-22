@@ -2,7 +2,6 @@ const httpStatus = require('http-status-codes');
 const moment = require('moment');
 
 const User = require('../user.model');
-const commons = require('../../commons');
 
 const maximumSessionTime = 30;
 
@@ -25,18 +24,8 @@ function validateAccess(ctx, user, token) {
     ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
 }
 
-function validate(ctx, id, token) {
-    if (!commons.db.isValidId(id)) {
-        ctx.throw(httpStatus.BAD_REQUEST, 'Invalid id');
-    }
-
-    if (!token) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
-    }
-}
-
 async function exec(ctx, id, token) {
-    const user = await User.findOne({ _id: id }, { password: 0 });
+    const user = await User.findOne({ _id: id }, { password: 0, __v: 0 });
 
     validateAccess(ctx, user, token);
 
@@ -45,4 +34,4 @@ async function exec(ctx, id, token) {
     return user;
 }
 
-module.exports = { validate, exec };
+module.exports = { exec };

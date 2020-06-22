@@ -84,7 +84,7 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(inputData)
-                .expect(httpStatus.INTERNAL_SERVER_ERROR)
+                .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('"name" is required'));
         });
@@ -96,7 +96,7 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(inputData)
-                .expect(httpStatus.INTERNAL_SERVER_ERROR)
+                .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('"email" is required'));
         });
@@ -108,7 +108,7 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(inputData)
-                .expect(httpStatus.INTERNAL_SERVER_ERROR)
+                .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('"password" is required'));
         });
@@ -120,7 +120,7 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(inputData)
-                .expect(httpStatus.INTERNAL_SERVER_ERROR)
+                .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('"phones" is required'));
         });
@@ -132,7 +132,7 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(inputData)
-                .expect(httpStatus.INTERNAL_SERVER_ERROR)
+                .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('"zip_code" is required'));
         });
@@ -166,7 +166,7 @@ describe('Users', () => {
             await request
                 .post('/users/login')
                 .send({ password: dummyUser.password })
-                .expect(httpStatus.INTERNAL_SERVER_ERROR)
+                .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('"email" is required'));
         });
@@ -184,7 +184,7 @@ describe('Users', () => {
             await request
                 .post('/users/login')
                 .send({ email: dummyUser.email })
-                .expect(httpStatus.INTERNAL_SERVER_ERROR)
+                .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('"email" missing required peer "password"'));
         });

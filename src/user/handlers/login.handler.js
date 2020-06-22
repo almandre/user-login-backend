@@ -5,9 +5,9 @@ const bcrypt = require('bcrypt');
 
 const User = require('../user.model');
 
-async function validateLogin(ctx, user, req) {
+async function validateLogin(ctx, user, password) {
     if (user) {
-        const isValid = await bcrypt.compare(req.password, user.password);
+        const isValid = await bcrypt.compare(password, user.password);
 
         if (isValid) {
             return;
@@ -17,18 +17,19 @@ async function validateLogin(ctx, user, req) {
     ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid user or password');
 }
 
-async function exec(ctx, req) {
-    const user = await User.findOne({ email: req.email });
+async function exec(ctx, email, password) {
+    const cond = { email };
+    const projection = { password: 0, __v: 0 };
+    const options = { new: true, projection };
 
-    await validateLogin(ctx, user, req);
+    let user = await User.findOne(cond);
+
+    await validateLogin(ctx, user, password);
 
     user.token = guid.raw();
     user.last_login = moment().valueOf();
 
-    await user.save();
-
-    // eslint-disable-next-line no-underscore-dangle
-    delete user._doc.password;
+    user = await User.findOneAndUpdate(cond, user, options);
 
     return user;
 }
