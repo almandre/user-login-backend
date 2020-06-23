@@ -1,6 +1,5 @@
 const httpStatus = require('http-status-codes');
 const { Types } = require('mongoose');
-const jwt = require('jsonwebtoken');
 
 const { schema } = require('./user.schema');
 

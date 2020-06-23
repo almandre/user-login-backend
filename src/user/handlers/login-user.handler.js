@@ -17,7 +17,7 @@ async function validateLogin(ctx, user, password) {
     ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid user or password');
 }
 
-async function login(ctx, email, password) {
+async function loginUser(ctx, email, password) {
     const cond = { email };
     const projection = { password: 0, __v: 0 };
     const queryOptions = { new: true, projection };
@@ -35,4 +35,4 @@ async function login(ctx, email, password) {
     return user;
 }
 
-module.exports = login;
+module.exports = loginUser;

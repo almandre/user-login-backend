@@ -11,6 +11,6 @@ router.post('/users/login', userMiddleware.validateLogin);
 router.post('/users/login', userController.login);
 
 router.get('/users/:id', userMiddleware.validateId);
-router.get('/users/:id', userController.getUser);
+router.get('/users/:id', userController.get);
 
 module.exports = router;

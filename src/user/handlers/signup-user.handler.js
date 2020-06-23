@@ -15,7 +15,7 @@ async function emailExist(ctx, email) {
     }
 }
 
-async function signup(ctx, req) {
+async function signupUser(ctx, req) {
     const id = Types.ObjectId();
     const projection = { password: 0, __v: 0 };
     const queryOptions = { upsert: true, new: true, projection };
@@ -33,4 +33,4 @@ async function signup(ctx, req) {
     return user;
 }
 
-module.exports = signup;
+module.exports = signupUser;
