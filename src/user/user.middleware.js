@@ -1,7 +1,21 @@
 const httpStatus = require('http-status-codes');
 const { Types } = require('mongoose');
+const jwt = require('jsonwebtoken');
+const dotenv = require('dotenv');
+const getUser = require('./handlers/get-user.handler');
 
 const { schema } = require('./user.schema');
+
+dotenv.config();
+
+const secret = process.env.JWT_SECRET;
+const expiresIn = process.env.JWT_EXPIRESIN;
+
+function validateToken(ctx, source, target) {
+    if (source !== target) {
+        ctx.throw(httpStatus.CONFLICT, 'Access not allowed');
+    }
+}
 
 async function validateUser(ctx, next) {
     try {
@@ -33,8 +47,36 @@ async function validateId(ctx, next) {
     await next();
 }
 
+async function authenticate(ctx, next) {
+    const token = ctx.request.header['auth-token'];
+    let user;
+
+    try {
+        const decodedToken = jwt.verify(token, secret, { expiresIn });
+
+        // eslint-disable-next-line no-underscore-dangle
+        user = await getUser(ctx, decodedToken._id);
+    } catch (err) {
+        if (err.name === 'TokenExpiredError') {
+            ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid Session');
+        }
+
+        if (err.status === httpStatus.NOT_FOUND) {
+            ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
+        }
+
+        ctx.throw(httpStatus.UNAUTHORIZED, err.message);
+    }
+
+    // eslint-disable-next-line no-underscore-dangle
+    validateToken(ctx, user._doc.token, token);
+
+    await next();
+}
+
 module.exports = {
  validateUser,
  validateLogin,
- validateId
+ validateId,
+ authenticate
 };

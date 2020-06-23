@@ -4,13 +4,17 @@ const userController = require('./user.controller');
 
 const router = new Router();
 
-router.post('/users/signup', userMiddleware.validateUser);
-router.post('/users/signup', userController.signup);
+router.post('/users/signup',
+    userMiddleware.validateUser,
+    userController.signup);
 
-router.post('/users/login', userMiddleware.validateLogin);
-router.post('/users/login', userController.login);
+router.post('/users/login',
+    userMiddleware.validateLogin,
+    userController.login);
 
-router.get('/users/:id', userMiddleware.validateId);
-router.get('/users/:id', userController.get);
+router.get('/users/:id',
+    userMiddleware.authenticate,
+    userMiddleware.validateId,
+    userController.get);
 
 module.exports = router;

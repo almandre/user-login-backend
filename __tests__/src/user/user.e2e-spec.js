@@ -4,12 +4,17 @@ const supertest = require('supertest');
 const httpStatus = require('http-status-codes');
 const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
-const moment = require('moment');
+const dotenv = require('dotenv');
 
 const app = require('../../../src/app');
 const User = require('../../../src/user/user.model');
 
 const request = supertest.agent(app.server);
+
+dotenv.config();
+
+const secret = process.env.JWT_SECRET;
+const expiresIn = process.env.JWT_EXPIRESIN;
 
 const dummyUser = {
     name: 'User 1',
@@ -24,12 +29,16 @@ const dummyUser = {
     zip_code: '12345-678'
 };
 
+const invalidToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRlX2NyZWF0ZWQiOjE1OTI5MjgxNTE2NjUsImxhc3RfbG9naW4iOjE1OTI5NDMwMTcyODksIl9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YSIsImVtYWlsIjoidGVzdEB4cHRvLmNvbSIsIm5hbWUiOiJUZXN0IiwicGFzc3dvcmQiOiIkMmIkMTAkRGNUa1phT2MyQ2l1YkkweWExeEZsTy5sZWYxU0hHNm9aNkVmSUFlallaY0szLmNlOGJyZkciLCJwaG9uZXMiOlt7Il9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YiIsIm51bWJlciI6MTIzNDEyMzQ1LCJhcmVhX2NvZGUiOjExfV0sInppcF9jb2RlIjoiMTIzNDUtMTIzIiwiaWF0IjoxNTkyOTQzMDE3fQ.Ownt6-ZyvIjPe6qC_P-kALywCbU2UVaJR9_-eUFQs0c';
+const expiredToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRlX2NyZWF0ZWQiOjE1OTI5MjgxNTE2NjUsImxhc3RfbG9naW4iOjE1OTI5MjgyNDc1NTcsIl9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YSIsImVtYWlsIjoidGVzdEB4cHRvLmNvbSIsIm5hbWUiOiJUZXN0IiwicGFzc3dvcmQiOiIkMmIkMTAkRGNUa1phT2MyQ2l1YkkweWExeEZsTy5sZWYxU0hHNm9aNkVmSUFlallaY0szLmNlOGJyZkciLCJwaG9uZXMiOlt7Il9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YiIsIm51bWJlciI6MTIzNDEyMzQ1LCJhcmVhX2NvZGUiOjExfV0sInppcF9jb2RlIjoiMTIzNDUtMTIzIiwiaWF0IjoxNTkyOTI4MjQ3LCJleHAiOjE1OTI5MjgyNDd9.qdH5_UmS3c8pOluYq5T9WgakVgRbRMwO-9Pv6v0kUzw';
+
 const formatError = (message) => ({ mensagem: message });
 
 describe('Users', () => {
     let dummyUserId;
     let dummyUserToken;
     let dummyUserResponse;
+    let dummyOldUserToken;
 
     beforeAll(() => {
         dummyUserResponse = { ...dummyUser };
@@ -53,10 +62,11 @@ describe('Users', () => {
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.CREATED);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
+                    expect(res.header['auth-token']).toBeTruthy();
 
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
-                    expect(user).toHaveProperty('token');
+                    expect(user).not.toHaveProperty('token');
                     expect(user).toHaveProperty('date_created');
                     expect(user).toHaveProperty('last_login');
                     expect(typeof user.date_created).toBe('number');
@@ -72,9 +82,9 @@ describe('Users', () => {
             await request
                 .post('/users/signup')
                 .send(dummyUser)
-                .expect(httpStatus.NOT_FOUND)
+                .expect(httpStatus.UNPROCESSABLE_ENTITY)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Existing email'));
+                .expect(formatError('Email already exists'));
         });
 
         it('should require the user name', async () => {
@@ -146,10 +156,11 @@ describe('Users', () => {
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.OK);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
+                    expect(res.header['auth-token']).toBeTruthy();
 
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
-                    expect(user).toHaveProperty('token');
+                    expect(user).not.toHaveProperty('token');
                     expect(user).toHaveProperty('date_created');
                     expect(user).toHaveProperty('last_login');
                     expect(typeof user.date_created).toBe('number');
@@ -201,22 +212,25 @@ describe('Users', () => {
 
     describe('GET /users/:id', () => {
         beforeAll(async () => {
-            const user = await User.findOne({ email: dummyUser.email });
+            const user = await User.findOne({ email: dummyUser.email }, { password: 0 });
             dummyUserId = user._id;
             dummyUserToken = user.token;
+
+            const doc = { ...user._doc };
+            dummyOldUserToken = jwt.sign(doc, secret, { expiresIn });
         });
 
         it('should get the user data', async (done) => {
             request
                 .get(`/users/${dummyUserId}`)
-                .set('Token', dummyUserToken)
+                .set('Auth-Token', dummyUserToken)
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.OK);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
 
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
-                    expect(user).toHaveProperty('token');
+                    expect(user).not.toHaveProperty('token');
                     expect(user).toHaveProperty('date_created');
                     expect(user).toHaveProperty('last_login');
                     expect(typeof user.date_created).toBe('number');
@@ -228,56 +242,66 @@ describe('Users', () => {
                 });
         });
 
-        it('should invalid user id', async () => {
-            await request
-                .get('/users/0')
-                .set('Token', dummyUserToken)
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Invalid id'));
-        });
-
         it('should not find any token', async () => {
             await request
                 .get(`/users/${dummyUserId}`)
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('jwt must be provided'));
+        });
+
+        it('should invalid malformed token', async () => {
+            await request
+                .get(`/users/${dummyUserId}`)
+                .set('Auth-Token', 'wrong-token')
+                .expect(httpStatus.UNAUTHORIZED)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('jwt malformed'));
+        });
+
+        it('should expire the user token', async () => {
+            await request
+                .get(`/users/${dummyUserId}`)
+                .set('Auth-Token', expiredToken)
+                .expect(httpStatus.UNAUTHORIZED)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('Invalid Session'));
+        });
+
+        it('should unrecognized the decoded token user', async () => {
+            await request
+                .get(`/users/${dummyUserId}`)
+                .set('Auth-Token', invalidToken)
+                .expect(httpStatus.UNAUTHORIZED)
+                .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('Access not allowed'));
+        });
+
+        it('should invalid old token', async () => {
+            await request
+                .get(`/users/${dummyUserId}`)
+                .set('Auth-Token', dummyOldUserToken)
+                .expect(httpStatus.CONFLICT)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('Access not allowed'));
+        });
+
+        it('should invalid the user id', async () => {
+            await request
+                .get('/users/0')
+                .set('Auth-Token', dummyUserToken)
+                .expect(httpStatus.BAD_REQUEST)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('Invalid id'));
         });
 
         it('should not find any user', async () => {
             await request
                 .get(`/users/${mongoose.Types.ObjectId()}`)
-                .set('Token', dummyUserToken)
-                .expect(httpStatus.UNAUTHORIZED)
+                .set('Auth-Token', dummyUserToken)
+                .expect(httpStatus.NOT_FOUND)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Access not allowed'));
-        });
-
-        it('should invalid the user token', async () => {
-            await request
-                .get(`/users/${dummyUserId}`)
-                .set('Token', jwt.sign({}, 'wrong-secret'))
-                .expect(httpStatus.UNAUTHORIZED)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Access not allowed'));
-        });
-
-        it('should expire the user token', async () => {
-            const lastLogin = moment();
-            lastLogin.subtract(30, 'minutes');
-
-            const conditions = { _id: dummyUserId };
-            const doc = { $set: { last_login: lastLogin.valueOf() } };
-
-            await User.updateOne(conditions, doc);
-
-            await request
-                .get(`/users/${dummyUserId}`)
-                .set('Token', dummyUserToken)
-                .expect(httpStatus.UNAUTHORIZED)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Invalid Session'));
+                .expect(formatError('User not found'));
         });
     });
 

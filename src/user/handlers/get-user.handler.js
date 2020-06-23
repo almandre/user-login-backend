@@ -1,35 +1,19 @@
 const httpStatus = require('http-status-codes');
-const moment = require('moment');
 
 const User = require('../user.model');
 
-const maximumSessionTime = 30;
-
-function validateSessionTime(ctx, lastLoginTimestamp) {
-    const lastLoginDate = moment(lastLoginTimestamp);
-    const durationInMinutes = moment().diff(lastLoginDate, 'm');
-
-    if (durationInMinutes >= maximumSessionTime) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid Session');
+function userExist(ctx, user) {
+    if (!user) {
+        ctx.throw(httpStatus.NOT_FOUND, 'User not found');
     }
 }
 
-function validateToken(ctx, user, token) {
-    if (user) {
-        if (user.token === token) {
-            return;
-        }
-    }
+async function getUser(ctx, id, projection = {}) {
+    const cond = { _id: id };
 
-    ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
-}
+    const user = await User.findOne(cond, projection);
 
-async function getUser(ctx, id, token) {
-    const user = await User.findOne({ _id: id }, { password: 0, __v: 0 });
-
-    validateToken(ctx, user, token);
-
-    validateSessionTime(ctx, user.last_login);
+    userExist(ctx, user);
 
     return user;
 }
