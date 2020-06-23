@@ -14,18 +14,20 @@ function validateSessionTime(ctx, lastLoginTimestamp) {
     }
 }
 
-function userExist(ctx, user) {
+function validateToken(ctx, user, token) {
     if (user) {
-        return;
+        if (user.token === token) {
+            return;
+        }
     }
 
-    ctx.throw(httpStatus.NOT_FOUND, 'User not found');
+    ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
 }
 
-async function getUser(ctx, id) {
+async function getUser(ctx, id, token) {
     const user = await User.findOne({ _id: id }, { password: 0, __v: 0 });
 
-    userExist(ctx, user);
+    validateToken(ctx, user, token);
 
     validateSessionTime(ctx, user.last_login);
 

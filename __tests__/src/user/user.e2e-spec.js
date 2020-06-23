@@ -249,9 +249,9 @@ describe('Users', () => {
             await request
                 .get(`/users/${mongoose.Types.ObjectId()}`)
                 .set('Token', dummyUserToken)
-                .expect(httpStatus.NOT_FOUND)
+                .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('User not found'));
+                .expect(formatError('Access not allowed'));
         });
 
         it('should invalid the user token', async () => {

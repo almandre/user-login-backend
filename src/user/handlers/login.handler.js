@@ -21,14 +21,13 @@ async function login(ctx, email, password) {
     const cond = { email };
     const projection = { password: 0, __v: 0 };
     const queryOptions = { new: true, projection };
-    const signOptions = { expiresIn: 1800000 };
 
     let user = await User.findOne(cond);
 
     await validateLogin(ctx, user, password);
 
     // eslint-disable-next-line no-underscore-dangle
-    user.token = jwt.sign(user._doc, 'secret', signOptions);
+    user.token = jwt.sign(String(user._id) + String(user.last_login), 'secret');
     user.last_login = moment().valueOf();
 
     user = await User.findOneAndUpdate(cond, user, queryOptions);

@@ -34,22 +34,8 @@ async function validateId(ctx, next) {
     await next();
 }
 
-async function authenticate(ctx, next) {
-    const { token } = ctx.request.header;
-    const verifyOptions = { expiresIn: 1800000 };
-
-    try {
-        jwt.verify(token, 'secret', verifyOptions);
-    } catch (err) {
-        ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
-    }
-
-    await next();
-}
-
 module.exports = {
  validateUser,
  validateLogin,
- validateId,
- authenticate
+ validateId
 };

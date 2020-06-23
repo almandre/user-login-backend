@@ -10,7 +10,6 @@ router.post('/users/signup', userController.signup);
 router.post('/users/login', userMiddleware.validateLogin);
 router.post('/users/login', userController.login);
 
-router.get('/users/:id', userMiddleware.authenticate);
 router.get('/users/:id', userMiddleware.validateId);
 router.get('/users/:id', userController.getUser);
 

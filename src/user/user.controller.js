@@ -25,8 +25,9 @@ async function login(ctx) {
 
 async function getUser(ctx) {
     const { id } = ctx.params;
+    const { token } = ctx.request.header;
 
-    const user = await _getUser(ctx, id);
+    const user = await _getUser(ctx, id, token);
 
     ctx.body = user;
 }

@@ -16,10 +16,9 @@ async function emailExist(ctx, email) {
 }
 
 async function signup(ctx, req) {
-    const cond = { _id: Types.ObjectId() };
+    const id = Types.ObjectId();
     const projection = { password: 0, __v: 0 };
     const queryOptions = { upsert: true, new: true, projection };
-    const signOptions = { expiresIn: 1800000 };
 
     await emailExist(ctx, req.email);
 
@@ -27,10 +26,9 @@ async function signup(ctx, req) {
 
     doc.password = await bcrypt.hash(req.password, saltRounds);
 
-    const user = await User.findOneAndUpdate(cond, doc, queryOptions);
+    doc.token = jwt.sign(id.toHexString(), 'secret');
 
-    // eslint-disable-next-line no-underscore-dangle
-    user.token = jwt.sign(user._doc, 'secret', signOptions);
+    const user = await User.findOneAndUpdate({ _id: id }, doc, queryOptions);
 
     return user;
 }
