@@ -1,15 +1,9 @@
 const httpStatus = require('http-status-codes');
 const { Types } = require('mongoose');
-const jwt = require('jsonwebtoken');
-const dotenv = require('dotenv');
-const getUser = require('./handlers/get-user.handler');
 
 const { schema } = require('./user.schema');
-
-dotenv.config();
-
-const secret = process.env.JWT_SECRET;
-const expiresIn = process.env.JWT_EXPIRESIN;
+const util = require('./util');
+const getUser = require('./handlers/get-user.handler');
 
 function validateToken(ctx, source, target) {
     if (source !== target) {
@@ -52,7 +46,7 @@ async function authenticate(ctx, next) {
     let user;
 
     try {
-        const decodedToken = jwt.verify(token, secret, { expiresIn });
+        const decodedToken = util.token.verify(token);
 
         // eslint-disable-next-line no-underscore-dangle
         user = await getUser(ctx, decodedToken._id);

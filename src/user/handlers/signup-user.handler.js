@@ -1,16 +1,14 @@
 const httpStatus = require('http-status-codes');
 const bcrypt = require('bcrypt');
 const { Types } = require('mongoose');
-const jwt = require('jsonwebtoken');
 const dotenv = require('dotenv');
 
 const User = require('../user.model');
+const util = require('../util');
 
 dotenv.config();
 
 const saltRounds = Number(process.env.BCRYPT_SALTROUNDS) || 10;
-const expiresIn = process.env.JWT_EXPIRESIN;
-const secret = process.env.JWT_SECRET;
 
 async function emailExist(ctx, email) {
     const foundUser = await User.findOne({ email });
@@ -24,15 +22,15 @@ async function signupUser(ctx, req) {
     const cond = { _id: Types.ObjectId() };
     const projection = { password: 0, token: 0, __v: 0 };
     const queryOptions = { upsert: true, new: true, projection };
-    const signOptions = { expiresIn };
 
     await emailExist(ctx, req.email);
 
-    const session = { ...req };
-    delete session.password;
-    const token = jwt.sign(session, secret, signOptions);
-
     const doc = { ...req };
+
+    // eslint-disable-next-line no-underscore-dangle
+    doc._id = cond._id;
+    const token = util.token.generate(doc);
+
     doc.password = await bcrypt.hash(req.password, saltRounds);
     doc.token = token;
 

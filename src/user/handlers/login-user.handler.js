@@ -1,15 +1,9 @@
 const httpStatus = require('http-status-codes');
 const moment = require('moment');
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const dotenv = require('dotenv');
 
 const User = require('../user.model');
-
-dotenv.config();
-
-const secret = process.env.JWT_SECRET;
-const expiresIn = process.env.JWT_EXPIRESIN;
+const util = require('../util');
 
 async function validateLogin(ctx, user, password) {
     if (user) {
@@ -25,22 +19,18 @@ async function validateLogin(ctx, user, password) {
 
 async function loginUser(ctx, email, password) {
     const cond = { email };
-    const projection = { password: 0, token: 0, __v: 0 };
-    const queryOptions = { new: true, projection };
-    const signOptions = { expiresIn };
+    const projection = { token: 0, __v: 0 };
+    const queryOptions = { new: true, projection: { password: 0, token: 0, __v: 0 } };
 
-    let user = await User.findOne(cond, { token: 0, __v: 0 });
+    let user = await User.findOne(cond, projection);
 
     await validateLogin(ctx, user, password);
 
     user.last_login = moment().valueOf();
 
-    // eslint-disable-next-line no-underscore-dangle
-    const session = { ...user._doc };
-    delete session.password;
-    const token = jwt.sign(session, secret, signOptions);
-
+    const token = util.token.generate(user);
     user.token = token;
+
     user = await User.findOneAndUpdate(cond, user, queryOptions);
     ctx.set('Auth-Token', token);
 

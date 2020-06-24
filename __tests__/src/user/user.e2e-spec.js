@@ -3,18 +3,12 @@
 const supertest = require('supertest');
 const httpStatus = require('http-status-codes');
 const mongoose = require('mongoose');
-const jwt = require('jsonwebtoken');
-const dotenv = require('dotenv');
 
 const app = require('../../../src/app');
 const User = require('../../../src/user/user.model');
+const util = require('../../../src/user/util');
 
 const request = supertest.agent(app.server);
-
-dotenv.config();
-
-const secret = process.env.JWT_SECRET;
-const expiresIn = process.env.JWT_EXPIRESIN;
 
 const dummyUser = {
     name: 'User 1',
@@ -215,9 +209,7 @@ describe('Users', () => {
             const user = await User.findOne({ email: dummyUser.email }, { password: 0 });
             dummyUserId = user._id;
             dummyUserToken = user.token;
-
-            const doc = { ...user._doc };
-            dummyOldUserToken = jwt.sign(doc, secret, { expiresIn });
+            dummyOldUserToken = util.token.generate(user);
         });
 
         it('should get the user data', async (done) => {
