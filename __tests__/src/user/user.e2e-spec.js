@@ -167,15 +167,6 @@ describe('Users', () => {
                 });
         });
 
-        it('should require the user email', async () => {
-            await request
-                .post('/users/login')
-                .send({ password: dummyUser.password })
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('"email" is required'));
-        });
-
         it('should invalid the email', async () => {
             await request
                 .post('/users/login')
@@ -185,15 +176,6 @@ describe('Users', () => {
                 .expect(formatError('Invalid user or password'));
         });
 
-        it('should require the user password', async () => {
-            await request
-                .post('/users/login')
-                .send({ email: dummyUser.email })
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('"email" missing required peer "password"'));
-        });
-
         it('should invalid the password', async () => {
             await request
                 .post('/users/login')
@@ -201,6 +183,24 @@ describe('Users', () => {
                 .expect(httpStatus.UNAUTHORIZED)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('Invalid user or password'));
+        });
+
+        it('should require the user email', async () => {
+            await request
+                .post('/users/login')
+                .send({ password: dummyUser.password })
+                .expect(httpStatus.BAD_REQUEST)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('"email" is required'));
+        });
+
+        it('should require the user password', async () => {
+            await request
+                .post('/users/login')
+                .send({ email: dummyUser.email })
+                .expect(httpStatus.BAD_REQUEST)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('"email" missing required peer "password"'));
         });
     });
 
@@ -234,7 +234,25 @@ describe('Users', () => {
                 });
         });
 
-        it('should not find any token', async () => {
+        it('should not find any user', async () => {
+            await request
+                .get(`/users/${mongoose.Types.ObjectId()}`)
+                .set('Auth-Token', dummyUserToken)
+                .expect(httpStatus.NOT_FOUND)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('User not found'));
+        });
+
+        it('should invalid old token', async () => {
+            await request
+                .get(`/users/${dummyUserId}`)
+                .set('Auth-Token', dummyOldUserToken)
+                .expect(httpStatus.CONFLICT)
+                .expect('Content-Type', 'application/json; charset=utf-8')
+                .expect(formatError('Access not allowed'));
+        });
+
+        it('should require token for authentication', async () => {
             await request
                 .get(`/users/${dummyUserId}`)
                 .expect(httpStatus.UNAUTHORIZED)
@@ -269,15 +287,6 @@ describe('Users', () => {
                 .expect(formatError('Access not allowed'));
         });
 
-        it('should invalid old token', async () => {
-            await request
-                .get(`/users/${dummyUserId}`)
-                .set('Auth-Token', dummyOldUserToken)
-                .expect(httpStatus.CONFLICT)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Access not allowed'));
-        });
-
         it('should invalid the user id', async () => {
             await request
                 .get('/users/0')
@@ -285,15 +294,6 @@ describe('Users', () => {
                 .expect(httpStatus.BAD_REQUEST)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('Invalid id'));
-        });
-
-        it('should not find any user', async () => {
-            await request
-                .get(`/users/${mongoose.Types.ObjectId()}`)
-                .set('Auth-Token', dummyUserToken)
-                .expect(httpStatus.NOT_FOUND)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('User not found'));
         });
     });
 
