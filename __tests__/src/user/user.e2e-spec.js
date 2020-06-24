@@ -23,7 +23,7 @@ const dummyUser = {
     zip_code: '12345-678'
 };
 
-const invalidToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRlX2NyZWF0ZWQiOjE1OTI5MjgxNTE2NjUsImxhc3RfbG9naW4iOjE1OTI5NDMwMTcyODksIl9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YSIsImVtYWlsIjoidGVzdEB4cHRvLmNvbSIsIm5hbWUiOiJUZXN0IiwicGFzc3dvcmQiOiIkMmIkMTAkRGNUa1phT2MyQ2l1YkkweWExeEZsTy5sZWYxU0hHNm9aNkVmSUFlallaY0szLmNlOGJyZkciLCJwaG9uZXMiOlt7Il9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YiIsIm51bWJlciI6MTIzNDEyMzQ1LCJhcmVhX2NvZGUiOjExfV0sInppcF9jb2RlIjoiMTIzNDUtMTIzIiwiaWF0IjoxNTkyOTQzMDE3fQ.Ownt6-ZyvIjPe6qC_P-kALywCbU2UVaJR9_-eUFQs0c';
+const invalidToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRlX2NyZWF0ZWQiOjE1OTMwNDA1NTMwMjEsImxhc3RfbG9naW4iOjE1OTMwNDA1ODU4NjQsIl9pZCI6IjVlZjI5OGFlZGIxODZhOTA1NDkwZDRlNCIsImVtYWlsIjoidGVzdEB4cHRvLmNvbSIsIm5hbWUiOiJUZXN0IiwicGhvbmVzIjpbeyJfaWQiOiI1ZWYyOThhZmRiMTg2YTkwNTQ5MGQ0ZTUiLCJudW1iZXIiOjEyMzQxMjM0NSwiYXJlYV9jb2RlIjoxMX1dLCJ6aXBfY29kZSI6IjEyMzQ1LTEyMyIsImlhdCI6MTU5MzA0MDU4NX0._k3LtEw2YyNVb0OOmLd2a1BtXQAOD2sNbU7DYBGUMf0';
 const expiredToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRlX2NyZWF0ZWQiOjE1OTI5MjgxNTE2NjUsImxhc3RfbG9naW4iOjE1OTI5MjgyNDc1NTcsIl9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YSIsImVtYWlsIjoidGVzdEB4cHRvLmNvbSIsIm5hbWUiOiJUZXN0IiwicGFzc3dvcmQiOiIkMmIkMTAkRGNUa1phT2MyQ2l1YkkweWExeEZsTy5sZWYxU0hHNm9aNkVmSUFlallaY0szLmNlOGJyZkciLCJwaG9uZXMiOlt7Il9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YiIsIm51bWJlciI6MTIzNDEyMzQ1LCJhcmVhX2NvZGUiOjExfV0sInppcF9jb2RlIjoiMTIzNDUtMTIzIiwiaWF0IjoxNTkyOTI4MjQ3LCJleHAiOjE1OTI5MjgyNDd9.qdH5_UmS3c8pOluYq5T9WgakVgRbRMwO-9Pv6v0kUzw';
 
 const formatError = (message) => ({ mensagem: message });
@@ -260,7 +260,7 @@ describe('Users', () => {
                 .expect(formatError('Invalid Session'));
         });
 
-        it('should unrecognized the decoded token user', async () => {
+        it('should unrecognized the user decoded token', async () => {
             await request
                 .get(`/users/${dummyUserId}`)
                 .set('Auth-Token', invalidToken)
