@@ -3,7 +3,7 @@ const { Types } = require('mongoose');
 
 const { schema } = require('./user.schema');
 const util = require('./util');
-const getUser = require('./handlers/get-user.handler');
+const userHandlers = require('./handlers');
 
 function validateToken(ctx, source, target) {
     if (source !== target) {
@@ -49,7 +49,7 @@ async function authenticate(ctx, next) {
         const decodedToken = util.token.verify(token);
 
         // eslint-disable-next-line no-underscore-dangle
-        user = await getUser(ctx, decodedToken._id);
+        user = await userHandlers.getUser(ctx, decodedToken._id);
     } catch (err) {
         if (err.name === 'TokenExpiredError') {
             ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid Session');
@@ -62,8 +62,10 @@ async function authenticate(ctx, next) {
         ctx.throw(httpStatus.UNAUTHORIZED, err.message);
     }
 
-    // eslint-disable-next-line no-underscore-dangle
-    validateToken(ctx, user._doc.token, token);
+    if (user) {
+        // eslint-disable-next-line no-underscore-dangle
+        validateToken(ctx, user._doc.token, token);
+    }
 
     await next();
 }

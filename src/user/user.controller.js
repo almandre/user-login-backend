@@ -1,13 +1,11 @@
 const httpStatus = require('http-status-codes');
 
-const signupUser = require('./handlers/signup-user.handler');
-const loginUser = require('./handlers/login-user.handler');
-const getUser = require('./handlers/get-user.handler');
+const userHandlers = require('./handlers');
 
 async function signup(ctx) {
     const req = ctx.request.body;
 
-    const user = await signupUser(ctx, req);
+    const user = await userHandlers.signupUser(ctx, req);
 
     ctx.body = user;
 
@@ -17,7 +15,7 @@ async function signup(ctx) {
 async function login(ctx) {
     const req = ctx.request.body;
 
-    const user = await loginUser(ctx, req.email, req.password);
+    const user = await userHandlers.loginUser(ctx, req.email, req.password);
 
     ctx.body = user;
 }
@@ -25,7 +23,7 @@ async function login(ctx) {
 async function get(ctx) {
     const { id } = ctx.params;
 
-    const user = await getUser(ctx, id, { password: 0, token: 0, __v: 0 });
+    const user = await userHandlers.getUser(ctx, id, { password: 0, token: 0, __v: 0 });
 
     ctx.body = user;
 }
