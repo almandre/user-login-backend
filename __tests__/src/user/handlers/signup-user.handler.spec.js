@@ -53,29 +53,32 @@ const mockFindOneAndUpdate = (cond, doc) => {
 };
 
 const mockCtx = {
-    response: {
-        header: {
-            'Auth-Token': 'string'
-        }
-    },
     set: jest.fn((key, value) => {
-        this.response = {};
-        this.response.header = {};
-        this.response.header[key] = value;
-    }).mockName('set'),
+        mockCtx.response = { header: { [key]: value } };
+    }).mockName('setAuthToken'),
     throw: jest.fn((status, message) => {
         const err = new Error(message);
         err.status = status;
         throw err;
-    }).mockName('throw')
+    }).mockName('throwError'),
+    mockRestore: () => {
+        mockCtx.params = null;
+        mockCtx.request = {
+            header: null,
+            body: null
+        };
+        mockCtx.response = null;
+        mockCtx.throw.mockRestore();
+    }
 };
 
 describe('signup-user.handler', () => {
-    let result;
     let findOneSpy;
     let findOneAndUpdateSpy;
 
     beforeEach(() => {
+        mockCtx.mockRestore();
+
         findOneSpy = jest
             .spyOn(User, 'findOne')
             .mockName('findOne');
@@ -87,43 +90,43 @@ describe('signup-user.handler', () => {
     });
 
     afterEach(() => {
-        result = null;
-
         findOneSpy.mockRestore();
         findOneAndUpdateSpy.mockRestore();
+        mockCtx.throw.mockRestore();
     });
 
-    it('should signup a new user', async () => {
-        findOneSpy.mockReturnValue(null);
+    describe('signupUser', () => {
+        it('should signup a new user', async () => {
+            findOneSpy.mockReturnValue(null);
 
-        result = await signupUser(mockCtx, mockUser);
+            const result = await signupUser(mockCtx, mockUser);
 
-        expect(findOneSpy).toHaveBeenCalledWith({ email: mockUser.email });
-        expect(findOneAndUpdateSpy).toHaveBeenCalled();
-        expect(mockCtx.set).toHaveBeenCalled();
-        expect(mockCtx.response.header).toHaveProperty('Auth-Token');
-        expect(typeof mockCtx.response.header['Auth-Token']).toBe('string');
-        expect(result).toHaveProperty('_id');
-        expect(result).not.toHaveProperty('token');
-        expect(result).toHaveProperty('date_created');
-        expect(result).toHaveProperty('last_login');
-        expect(typeof result.date_created).toBe('number');
-        expect(typeof result.last_login).toBe('number');
-        expect(result).not.toHaveProperty('password');
-        expect(result).toMatchObject(mockUserResponse);
-    });
+            expect(findOneSpy).toHaveBeenCalledWith({ email: mockUser.email });
+            expect(findOneAndUpdateSpy).toHaveBeenCalled();
+            expect(mockCtx.set).toHaveBeenCalled();
+            expect(mockCtx.response.header).toHaveProperty('Auth-Token');
+            expect(typeof mockCtx.response.header['Auth-Token']).toBe('string');
+            expect(result).toHaveProperty('_id');
+            expect(result).not.toHaveProperty('token');
+            expect(result).toHaveProperty('date_created');
+            expect(result).toHaveProperty('last_login');
+            expect(typeof result.date_created).toBe('number');
+            expect(typeof result.last_login).toBe('number');
+            expect(result).not.toHaveProperty('password');
+            expect(result).toMatchObject(mockUserResponse);
+        });
 
-    it('should check an existing email sign up', async () => {
-        findOneSpy.mockReturnValue(mockUserResponse);
+        it('should check an existing email sign up', async () => {
+            findOneSpy.mockReturnValue(mockUserResponse);
 
-        try {
-            await signupUser(mockCtx, mockUser);
-        } catch (err) {
-            result = err;
-        }
+            try {
+                await signupUser(mockCtx, mockUser);
+            } catch (err) {
+                expect(err.status).toBe(httpStatus.UNPROCESSABLE_ENTITY);
+                expect(err.message).toBe('Email already exists');
+            }
 
-        expect(mockCtx.throw).toHaveBeenCalled();
-        expect(result.status).toBe(httpStatus.UNPROCESSABLE_ENTITY);
-        expect(result.message).toBe('Email already exists');
+            expect(mockCtx.throw).toHaveBeenCalled();
+        });
     });
 });

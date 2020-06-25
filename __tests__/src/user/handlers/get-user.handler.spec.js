@@ -53,73 +53,83 @@ const mockCtx = {
         const err = new Error(message);
         err.status = status;
         throw err;
-    }).mockName('throw')
+    }).mockName('throwError'),
+    mockRestore: () => {
+        mockCtx.params = null;
+        mockCtx.request = {
+            header: null,
+            body: null
+        };
+        mockCtx.response = null;
+        mockCtx.throw.mockRestore();
+    }
 };
 
-describe.only('get-user.handler', () => {
-    let result;
+describe('get-user.handler', () => {
     let findOneSpy;
 
     beforeEach(() => {
+        mockCtx.mockRestore();
+
         findOneSpy = jest
             .spyOn(User, 'findOne')
             .mockName('findOne');
     });
 
     afterEach(() => {
-        result = null;
         findOneSpy.mockRestore();
     });
 
-    it('should get the user data', async () => {
-        const cond = { _id: mockUserId };
-        const projection = { password: 0, token: 0, __v: 0 };
+    describe('getUser', () => {
+        it('should get the user data', async () => {
+            const cond = { _id: mockUserId };
+            const projection = { password: 0, token: 0, __v: 0 };
 
-        findOneSpy.mockImplementation(mockFindOne);
+            findOneSpy.mockImplementation(mockFindOne);
 
-        result = await getUser(mockCtx, mockUserId, projection);
+            const result = await getUser(mockCtx, mockUserId, projection);
 
-        expect(findOneSpy).toHaveBeenCalledWith(cond, projection);
-        expect(result).toHaveProperty('_id');
-        expect(result).not.toHaveProperty('token');
-        expect(result).toHaveProperty('date_created');
-        expect(result).toHaveProperty('last_login');
-        expect(typeof result.date_created).toBe('number');
-        expect(typeof result.last_login).toBe('number');
-        expect(result).not.toHaveProperty('password');
-        expect(result).toMatchObject(mockUserResponse);
-    });
+            expect(findOneSpy).toHaveBeenCalledWith(cond, projection);
+            expect(result).toHaveProperty('_id');
+            expect(result).not.toHaveProperty('token');
+            expect(result).toHaveProperty('date_created');
+            expect(result).toHaveProperty('last_login');
+            expect(typeof result.date_created).toBe('number');
+            expect(typeof result.last_login).toBe('number');
+            expect(result).not.toHaveProperty('password');
+            expect(result).toMatchObject(mockUserResponse);
+        });
 
-    it('should get the user data with no projection', async () => {
-        const cond = { _id: mockUserId };
-        const projection = {};
+        it('should get the user data with no projection', async () => {
+            const cond = { _id: mockUserId };
+            const projection = {};
 
-        findOneSpy.mockImplementation(mockFindOneWithNoProjection);
+            findOneSpy.mockImplementation(mockFindOneWithNoProjection);
 
-        result = await getUser(mockCtx, mockUserId);
+            const result = await getUser(mockCtx, mockUserId);
 
-        expect(findOneSpy).toHaveBeenCalledWith(cond, projection);
-        expect(result).toHaveProperty('_id');
-        expect(result).toHaveProperty('token');
-        expect(result).toHaveProperty('date_created');
-        expect(result).toHaveProperty('last_login');
-        expect(typeof result.date_created).toBe('number');
-        expect(typeof result.last_login).toBe('number');
-        expect(result).toHaveProperty('password');
-        expect(result).toMatchObject(mockUserResponse);
-    });
+            expect(findOneSpy).toHaveBeenCalledWith(cond, projection);
+            expect(result).toHaveProperty('_id');
+            expect(result).toHaveProperty('token');
+            expect(result).toHaveProperty('date_created');
+            expect(result).toHaveProperty('last_login');
+            expect(typeof result.date_created).toBe('number');
+            expect(typeof result.last_login).toBe('number');
+            expect(result).toHaveProperty('password');
+            expect(result).toMatchObject(mockUserResponse);
+        });
 
-    it('should not find any user', async () => {
-        findOneSpy.mockReturnValue(null);
+        it('should not find any user', async () => {
+            findOneSpy.mockReturnValue(null);
 
-        try {
-            await getUser(mockCtx, 'wrong user id');
-        } catch (err) {
-            result = err;
-        }
+            try {
+                await getUser(mockCtx, 'wrong user id');
+            } catch (err) {
+                expect(err.status).toBe(httpStatus.NOT_FOUND);
+                expect(err.message).toBe('User not found');
+            }
 
-        expect(mockCtx.throw).toHaveBeenCalled();
-        expect(result.status).toBe(httpStatus.NOT_FOUND);
-        expect(result.message).toBe('User not found');
+            expect(mockCtx.throw).toHaveBeenCalled();
+        });
     });
 });

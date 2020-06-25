@@ -50,7 +50,7 @@ const mockCtx = {
             const err = new Error(message);
             err.status = status;
             throw err;
-        }).mockName('throw'),
+        }).mockName('throwError'),
     mockRestore: () => {
         mockCtx.params = null;
         mockCtx.request = {

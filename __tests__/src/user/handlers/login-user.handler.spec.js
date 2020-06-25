@@ -67,29 +67,32 @@ const mockFindOneAndUpdate = (cond, doc) => {
 };
 
 const mockCtx = {
-    response: {
-        header: {
-            'Auth-Token': 'string'
-        }
-    },
     set: jest.fn((key, value) => {
-        this.response = {};
-        this.response.header = {};
-        this.response.header[key] = value;
-    }).mockName('set'),
+        mockCtx.response = { header: { [key]: value } };
+    }).mockName('setAuthToken'),
     throw: jest.fn((status, message) => {
         const err = new Error(message);
         err.status = status;
         throw err;
-    }).mockName('throw')
+    }).mockName('throwError'),
+    mockRestore: () => {
+        mockCtx.params = null;
+        mockCtx.request = {
+            header: null,
+            body: null
+        };
+        mockCtx.response = null;
+        mockCtx.throw.mockRestore();
+    }
 };
 
 describe('login-user.handler', () => {
-    let result;
     let findOneSpy;
     let findOneAndUpdateSpy;
 
     beforeEach(() => {
+        mockCtx.mockRestore();
+
         findOneSpy = jest
             .spyOn(User, 'findOne')
             .mockName('findOne');
@@ -101,60 +104,58 @@ describe('login-user.handler', () => {
     });
 
     afterEach(() => {
-        result = null;
-
         findOneSpy.mockRestore();
         findOneAndUpdateSpy.mockRestore();
     });
 
-    it('should login to the application', async () => {
-        const email = { email: mockUser.email };
-        const projection = { token: 0, __v: 0 };
+    describe('loginUser', () => {
+        it('should login to the application', async () => {
+            const email = { email: mockUser.email };
+            const projection = { token: 0, __v: 0 };
 
-        findOneSpy.mockImplementation(mockFindOne);
+            findOneSpy.mockImplementation(mockFindOne);
 
-        result = await loginUser(mockCtx, mockUser.email, mockUser.password);
+            const result = await loginUser(mockCtx, mockUser.email, mockUser.password);
 
-        expect(findOneSpy).toHaveBeenCalledWith(email, projection);
-        expect(findOneAndUpdateSpy).toHaveBeenCalled();
-        expect(mockCtx.set).toHaveBeenCalled();
-        expect(mockCtx.response.header).toHaveProperty('Auth-Token');
-        expect(typeof mockCtx.response.header['Auth-Token']).toBe('string');
-        expect(result).toHaveProperty('_id');
-        expect(result).not.toHaveProperty('token');
-        expect(result).toHaveProperty('date_created');
-        expect(result).toHaveProperty('last_login');
-        expect(typeof result.date_created).toBe('number');
-        expect(typeof result.last_login).toBe('number');
-        expect(result).not.toHaveProperty('password');
-        expect(result).toMatchObject(mockUserResponse);
-    });
+            expect(findOneSpy).toHaveBeenCalledWith(email, projection);
+            expect(findOneAndUpdateSpy).toHaveBeenCalled();
+            expect(mockCtx.set).toHaveBeenCalled();
+            expect(mockCtx.response.header).toHaveProperty('Auth-Token');
+            expect(typeof mockCtx.response.header['Auth-Token']).toBe('string');
+            expect(result).toHaveProperty('_id');
+            expect(result).not.toHaveProperty('token');
+            expect(result).toHaveProperty('date_created');
+            expect(result).toHaveProperty('last_login');
+            expect(typeof result.date_created).toBe('number');
+            expect(typeof result.last_login).toBe('number');
+            expect(result).not.toHaveProperty('password');
+            expect(result).toMatchObject(mockUserResponse);
+        });
 
-    it('should invalid the email', async () => {
-        findOneSpy.mockReturnValue(null);
+        it('should invalid the email', async () => {
+            findOneSpy.mockReturnValue(null);
 
-        try {
-            await loginUser(mockCtx, null);
-        } catch (err) {
-            result = err;
-        }
+            try {
+                await loginUser(mockCtx, null);
+            } catch (err) {
+                expect(err.status).toBe(httpStatus.UNAUTHORIZED);
+                expect(err.message).toBe('Invalid user or password');
+            }
 
-        expect(mockCtx.throw).toHaveBeenCalled();
-        expect(result.status).toBe(httpStatus.UNAUTHORIZED);
-        expect(result.message).toBe('Invalid user or password');
-    });
+            expect(mockCtx.throw).toHaveBeenCalled();
+        });
 
-    it('should invalid the password', async () => {
-        findOneSpy.mockReturnValue(null);
+        it('should invalid the password', async () => {
+            findOneSpy.mockImplementation(mockFindOne);
 
-        try {
-            await loginUser(mockCtx, mockUser.email, 999999);
-        } catch (err) {
-            result = err;
-        }
+            try {
+                await loginUser(mockCtx, mockUser.email, '999999');
+            } catch (err) {
+                expect(err.status).toBe(httpStatus.UNAUTHORIZED);
+                expect(err.message).toBe('Invalid user or password');
+            }
 
-        expect(mockCtx.throw).toHaveBeenCalled();
-        expect(result.status).toBe(httpStatus.UNAUTHORIZED);
-        expect(result.message).toBe('Invalid user or password');
+            expect(mockCtx.throw).toHaveBeenCalled();
+        });
     });
 });
