@@ -52,25 +52,30 @@ const mockFindOneAndUpdate = (cond, doc) => {
     return user;
 };
 
-const throwError = (status, message) => {
-    const err = new Error(message);
-    err.status = status;
-    throw err;
+const mockCtx = {
+    response: {
+        header: {
+            'Auth-Token': 'string'
+        }
+    },
+    set: jest.fn((key, value) => {
+        this.response = {};
+        this.response.header = {};
+        this.response.header[key] = value;
+    }).mockName('set'),
+    throw: jest.fn((status, message) => {
+        const err = new Error(message);
+        err.status = status;
+        throw err;
+    }).mockName('throw')
 };
 
 describe('signup-user.handler', () => {
-    const mockCtx = {
-        set: () => null,
-        throw: throwError
-    };
-
     let result;
-    let findOneArgs;
     let findOneSpy;
     let findOneAndUpdateSpy;
 
     beforeEach(() => {
-        findOneArgs = { email: mockUser.email };
         findOneSpy = jest
             .spyOn(User, 'findOne')
             .mockName('findOne');
@@ -93,9 +98,11 @@ describe('signup-user.handler', () => {
 
         result = await signupUser(mockCtx, mockUser);
 
-        expect(findOneSpy).toHaveBeenCalledWith(findOneArgs);
+        expect(findOneSpy).toHaveBeenCalledWith({ email: mockUser.email });
         expect(findOneAndUpdateSpy).toHaveBeenCalled();
-
+        expect(mockCtx.set).toHaveBeenCalled();
+        expect(mockCtx.response.header).toHaveProperty('Auth-Token');
+        expect(typeof mockCtx.response.header['Auth-Token']).toBe('string');
         expect(result).toHaveProperty('_id');
         expect(result).not.toHaveProperty('token');
         expect(result).toHaveProperty('date_created');
@@ -115,6 +122,7 @@ describe('signup-user.handler', () => {
             result = err;
         }
 
+        expect(mockCtx.throw).toHaveBeenCalled();
         expect(result.status).toBe(httpStatus.UNPROCESSABLE_ENTITY);
         expect(result.message).toBe('Email already exists');
     });

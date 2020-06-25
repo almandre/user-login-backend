@@ -67,12 +67,21 @@ const mockFindOneAndUpdate = (cond, doc) => {
 };
 
 const mockCtx = {
-    set: () => null,
-    throw: (status, message) => {
+    response: {
+        header: {
+            'Auth-Token': 'string'
+        }
+    },
+    set: jest.fn((key, value) => {
+        this.response = {};
+        this.response.header = {};
+        this.response.header[key] = value;
+    }).mockName('set'),
+    throw: jest.fn((status, message) => {
         const err = new Error(message);
         err.status = status;
         throw err;
-    }
+    }).mockName('throw')
 };
 
 describe('login-user.handler', () => {
@@ -108,7 +117,9 @@ describe('login-user.handler', () => {
 
         expect(findOneSpy).toHaveBeenCalledWith(email, projection);
         expect(findOneAndUpdateSpy).toHaveBeenCalled();
-
+        expect(mockCtx.set).toHaveBeenCalled();
+        expect(mockCtx.response.header).toHaveProperty('Auth-Token');
+        expect(typeof mockCtx.response.header['Auth-Token']).toBe('string');
         expect(result).toHaveProperty('_id');
         expect(result).not.toHaveProperty('token');
         expect(result).toHaveProperty('date_created');
@@ -128,6 +139,7 @@ describe('login-user.handler', () => {
             result = err;
         }
 
+        expect(mockCtx.throw).toHaveBeenCalled();
         expect(result.status).toBe(httpStatus.UNAUTHORIZED);
         expect(result.message).toBe('Invalid user or password');
     });
@@ -141,6 +153,7 @@ describe('login-user.handler', () => {
             result = err;
         }
 
+        expect(mockCtx.throw).toHaveBeenCalled();
         expect(result.status).toBe(httpStatus.UNAUTHORIZED);
         expect(result.message).toBe('Invalid user or password');
     });

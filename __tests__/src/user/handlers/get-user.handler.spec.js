@@ -49,12 +49,11 @@ const mockFindOneWithNoProjection = async () => {
 };
 
 const mockCtx = {
-    set: () => null,
-    throw: (status, message) => {
+    throw: jest.fn((status, message) => {
         const err = new Error(message);
         err.status = status;
         throw err;
-    }
+    }).mockName('throw')
 };
 
 describe.only('get-user.handler', () => {
@@ -119,6 +118,7 @@ describe.only('get-user.handler', () => {
             result = err;
         }
 
+        expect(mockCtx.throw).toHaveBeenCalled();
         expect(result.status).toBe(httpStatus.NOT_FOUND);
         expect(result.message).toBe('User not found');
     });
