@@ -5,6 +5,7 @@ const httpStatus = require('http-status-codes');
 
 const userController = require('../../../src/user/user.controller');
 const userHandlers = require('../../../src/user/handlers');
+const geolocationService = require('../../../src/services/google/geolocation');
 
 const mockUser = {
     name: 'User 1',
@@ -64,9 +65,15 @@ describe('user.controller', () => {
     });
 
     describe('signup', () => {
+        let geolocateSpy;
         let signupUserSpy;
 
         beforeEach(() => {
+            geolocateSpy = jest
+                .spyOn(geolocationService, 'geolocate')
+                .mockReturnValue(null)
+                .mockName('geolocate');
+
             signupUserSpy = jest
                 .spyOn(userHandlers, 'signupUser')
                 .mockImplementation((ctx) => {
@@ -83,6 +90,7 @@ describe('user.controller', () => {
 
         afterEach(() => {
             signupUserSpy.mockRestore();
+            geolocateSpy.mockRestore();
         });
 
         it('should signup a new user', async () => {
@@ -90,6 +98,7 @@ describe('user.controller', () => {
 
             await userController.signup(mockCtx);
 
+            expect(geolocateSpy).toHaveBeenCalled();
             expect(signupUserSpy).toHaveBeenCalled();
             expect(mockCtx.status).toBe(httpStatus.CREATED);
             expect(mockCtx.response.header).toHaveProperty('Auth-Token');

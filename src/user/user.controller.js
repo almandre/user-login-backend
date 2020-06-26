@@ -1,9 +1,16 @@
 const httpStatus = require('http-status-codes');
 
 const userHandlers = require('./handlers');
+const geolocationService = require('../services/google/geolocation');
 
 async function signup(ctx) {
     const req = ctx.request.body;
+
+    const geolocation = await geolocationService.geolocate();
+
+    if (geolocation) {
+        req.geolocation = geolocation;
+    }
 
     const user = await userHandlers.signupUser(ctx, req);
 
@@ -14,7 +21,6 @@ async function signup(ctx) {
 
 async function login(ctx) {
     const req = ctx.request.body;
-
     const user = await userHandlers.loginUser(ctx, req.email, req.password);
 
     ctx.body = user;

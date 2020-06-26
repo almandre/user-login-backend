@@ -15,6 +15,13 @@ const UserSchema = new Schema({
         area_code: { type: Number }
     }],
     zip_code: { type: String },
+    geolocation: {
+        location: {
+            lat: { type: Number },
+            lng: { type: Number }
+        },
+        accuracy: { type: Number }
+    },
     token: { type: String },
     date_created: { type: Number, default: signupDate },
     date_modified: { type: Number },
