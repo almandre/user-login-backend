@@ -13,7 +13,7 @@ async function geolocate() {
     try {
         res = await axios.post(url, null, { params: { key } });
     } catch (error) {
-        console.log(`Unable to fetch the geolocation data: ${error.message}`);
+        console.log(`Geolocation Error: ${error.message}`);
     }
 
     return (res) ? res.data : res;
