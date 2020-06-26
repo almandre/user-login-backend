@@ -6,7 +6,6 @@ const mongoose = require('mongoose');
 
 const app = require('../../../src/app');
 const User = require('../../../src/user/user.model');
-const util = require('../../../src/user/util');
 
 const request = supertest.agent(app.server);
 
@@ -23,16 +22,12 @@ const dummyUser = {
     zip_code: '12345-678'
 };
 
-const invalidToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRlX2NyZWF0ZWQiOjE1OTMwNDA1NTMwMjEsImxhc3RfbG9naW4iOjE1OTMwNDA1ODU4NjQsIl9pZCI6IjVlZjI5OGFlZGIxODZhOTA1NDkwZDRlNCIsImVtYWlsIjoidGVzdEB4cHRvLmNvbSIsIm5hbWUiOiJUZXN0IiwicGhvbmVzIjpbeyJfaWQiOiI1ZWYyOThhZmRiMTg2YTkwNTQ5MGQ0ZTUiLCJudW1iZXIiOjEyMzQxMjM0NSwiYXJlYV9jb2RlIjoxMX1dLCJ6aXBfY29kZSI6IjEyMzQ1LTEyMyIsImlhdCI6MTU5MzA0MDU4NX0._k3LtEw2YyNVb0OOmLd2a1BtXQAOD2sNbU7DYBGUMf0';
-const expiredToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRlX2NyZWF0ZWQiOjE1OTI5MjgxNTE2NjUsImxhc3RfbG9naW4iOjE1OTI5MjgyNDc1NTcsIl9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YSIsImVtYWlsIjoidGVzdEB4cHRvLmNvbSIsIm5hbWUiOiJUZXN0IiwicGFzc3dvcmQiOiIkMmIkMTAkRGNUa1phT2MyQ2l1YkkweWExeEZsTy5sZWYxU0hHNm9aNkVmSUFlallaY0szLmNlOGJyZkciLCJwaG9uZXMiOlt7Il9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YiIsIm51bWJlciI6MTIzNDEyMzQ1LCJhcmVhX2NvZGUiOjExfV0sInppcF9jb2RlIjoiMTIzNDUtMTIzIiwiaWF0IjoxNTkyOTI4MjQ3LCJleHAiOjE1OTI5MjgyNDd9.qdH5_UmS3c8pOluYq5T9WgakVgRbRMwO-9Pv6v0kUzw';
-
 const formatError = (message) => ({ mensagem: message });
 
 describe('Users', () => {
     let dummyUserId;
     let dummyUserToken;
     let dummyUserResponse;
-    let dummyOldUserToken;
 
     beforeAll(() => {
         dummyUserResponse = { ...dummyUser };
@@ -80,66 +75,6 @@ describe('Users', () => {
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('Email already exists'));
         });
-
-        it('should require the user name', async () => {
-            const inputData = { ...dummyUser };
-            delete inputData.name;
-
-            await request
-                .post('/users/signup')
-                .send(inputData)
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('"name" is required'));
-        });
-
-        it('should require the user email', async () => {
-            const inputData = { ...dummyUser };
-            delete inputData.email;
-
-            await request
-                .post('/users/signup')
-                .send(inputData)
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('"email" is required'));
-        });
-
-        it('should require the user password', async () => {
-            const inputData = { ...dummyUser };
-            delete inputData.password;
-
-            await request
-                .post('/users/signup')
-                .send(inputData)
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('"password" is required'));
-        });
-
-        it('should require the user telephone', async () => {
-            const inputData = { ...dummyUser };
-            delete inputData.phones;
-
-            await request
-                .post('/users/signup')
-                .send(inputData)
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('"phones" is required'));
-        });
-
-        it('should require the user zip code', async () => {
-            const inputData = { ...dummyUser };
-            delete inputData.zip_code;
-
-            await request
-                .post('/users/signup')
-                .send(inputData)
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('"zip_code" is required'));
-        });
     });
 
     describe('POST /users/login', () => {
@@ -184,24 +119,6 @@ describe('Users', () => {
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('Invalid user or password'));
         });
-
-        it('should require the user email', async () => {
-            await request
-                .post('/users/login')
-                .send({ password: dummyUser.password })
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('"email" is required'));
-        });
-
-        it('should require the user password', async () => {
-            await request
-                .post('/users/login')
-                .send({ email: dummyUser.email })
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('"email" missing required peer "password"'));
-        });
     });
 
     describe('GET /users/:id', () => {
@@ -209,7 +126,6 @@ describe('Users', () => {
             const user = await User.findOne({ email: dummyUser.email }, { password: 0 });
             dummyUserId = user._id;
             dummyUserToken = user.token;
-            dummyOldUserToken = util.token.generate(user);
         });
 
         it('should get the user data', async (done) => {
@@ -241,70 +157,6 @@ describe('Users', () => {
                 .expect(httpStatus.NOT_FOUND)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('User not found'));
-        });
-
-        it('should invalid old token', async () => {
-            await request
-                .get(`/users/${dummyUserId}`)
-                .set('Auth-Token', dummyOldUserToken)
-                .expect(httpStatus.CONFLICT)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Access not allowed'));
-        });
-
-        it('should require token for authentication', async () => {
-            await request
-                .get(`/users/${dummyUserId}`)
-                .expect(httpStatus.UNAUTHORIZED)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('jwt must be provided'));
-        });
-
-        it('should invalid malformed token', async () => {
-            await request
-                .get(`/users/${dummyUserId}`)
-                .set('Auth-Token', 'wrong-token')
-                .expect(httpStatus.UNAUTHORIZED)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('jwt malformed'));
-        });
-
-        it('should expire the user token', async () => {
-            await request
-                .get(`/users/${dummyUserId}`)
-                .set('Auth-Token', expiredToken)
-                .expect(httpStatus.UNAUTHORIZED)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Invalid Session'));
-        });
-
-        it('should unrecognized the user decoded token', async () => {
-            await request
-                .get(`/users/${dummyUserId}`)
-                .set('Auth-Token', invalidToken)
-                .expect(httpStatus.UNAUTHORIZED)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Access not allowed'));
-        });
-
-        it('should invalid the user id', async () => {
-            await request
-                .get('/users/0')
-                .set('Auth-Token', dummyUserToken)
-                .expect(httpStatus.BAD_REQUEST)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Invalid id'));
-        });
-    });
-
-    describe('POST /inexisting', () => {
-        it('should not find any resource', async () => {
-            await request
-                .post('/inexisting-resource')
-                .send({})
-                .expect(httpStatus.NOT_FOUND)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Not Found'));
         });
     });
 });
