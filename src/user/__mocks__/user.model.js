@@ -1,0 +1,103 @@
+/* eslint-disable no-undef */
+const moment = require('moment');
+const bCrypt = require('bcrypt');
+
+const token = require('../util/token');
+
+const model = jest.createMockFromModule('../user.model');
+
+const mockUser = {
+    name: 'User 1',
+    email: 'user1@xpto.com',
+    phones: [
+        {
+            number: 123456789,
+            area_code: 11
+        }
+    ],
+    zip_code: '12345-678'
+};
+
+const isValidCond = (cond) => {
+    // eslint-disable-next-line no-underscore-dangle
+    if (!cond._id && !cond.email) {
+        return false;
+    }
+
+    if (cond.email === 'newuser@xpto.com') {
+        return false;
+    }
+
+    return true;
+};
+
+const findOne = async (cond, projection) => {
+    if (!isValidCond(cond)) {
+        return null;
+    }
+
+    const user = { ...mockUser };
+
+    // eslint-disable-next-line no-underscore-dangle
+    user._id = cond._id;
+
+    user.date_created = moment().valueOf();
+    user.date_modified = null;
+    user.last_login = moment().valueOf();
+
+    if (projection) {
+        if (projection.password !== 0) {
+            user.password = await bCrypt.hash('123456', 10);
+        }
+        if (projection.token !== 0) {
+            user.token = token.generate(user);
+        }
+        // eslint-disable-next-line no-underscore-dangle
+        if (projection.__v !== 0) {
+            // eslint-disable-next-line no-underscore-dangle
+            user.__v = 0;
+        }
+    }
+
+    return user;
+};
+
+const findOneAndUpdate = async (cond, doc, queryOptions) => {
+    if (!isValidCond(cond)) {
+        return null;
+    }
+
+    const user = { ...doc };
+
+    if (!doc.date_created) {
+        user.date_created = moment().valueOf();
+        user.date_modified = null;
+        user.last_login = moment().valueOf();
+    }
+
+    if (queryOptions.projection) {
+        if (queryOptions.projection.password === 0) {
+            delete user.password;
+        }
+        if (queryOptions.projection.token === 0) {
+            delete user.token;
+        }
+        // eslint-disable-next-line no-underscore-dangle
+        if (queryOptions.projection.__v === 0) {
+            // eslint-disable-next-line no-underscore-dangle
+            delete user.__v;
+        }
+    }
+
+    if (!queryOptions.new) {
+        return doc;
+    }
+
+    // eslint-disable-next-line new-cap
+    return user;
+};
+
+model.findOne = findOne;
+model.findOneAndUpdate = findOneAndUpdate;
+
+module.exports = model;
