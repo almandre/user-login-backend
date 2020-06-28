@@ -1,5 +1,5 @@
 const Router = require('koa-router');
-const userMiddleware = require('./user.middleware');
+const userMiddleware = require('./middleware');
 const userController = require('./user.controller');
 
 const router = new Router();

@@ -1,44 +1,12 @@
 const httpStatus = require('http-status-codes');
-const { Types } = require('mongoose');
 
-const { schema } = require('./user.schema');
-const util = require('./util');
-const userHandlers = require('./handlers');
+const util = require('../util');
+const userHandlers = require('../handlers');
 
 function validateToken(ctx, source, target) {
     if (source !== target) {
         ctx.throw(httpStatus.CONFLICT, 'Access not allowed');
     }
-}
-
-async function validateUser(ctx, next) {
-    try {
-        await schema.validateAsync(ctx.request.body, { presence: 'required' });
-    } catch (err) {
-        ctx.throw(httpStatus.BAD_REQUEST, err.message);
-    }
-
-    await next();
-}
-
-async function validateLogin(ctx, next) {
-    try {
-        await schema.validateAsync(ctx.request.body);
-    } catch (err) {
-        ctx.throw(httpStatus.BAD_REQUEST, err.message);
-    }
-
-    await next();
-}
-
-async function validateId(ctx, next) {
-    const { id } = ctx.params;
-
-    if (!Types.ObjectId.isValid(id)) {
-        ctx.throw(httpStatus.BAD_REQUEST, 'Invalid id');
-    }
-
-    await next();
 }
 
 async function authenticate(ctx, next) {
@@ -70,9 +38,4 @@ async function authenticate(ctx, next) {
     await next();
 }
 
-module.exports = {
- validateUser,
- validateLogin,
- validateId,
- authenticate
-};
+module.exports = authenticate;
