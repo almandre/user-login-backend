@@ -19,12 +19,20 @@ const mockUser = {
 };
 
 const isValidCond = (cond) => {
+    const newUser = 'newuser@xpto.com';
+    const unknownUser = '5ef4b7dafb58aa05b0bf74a8';
+
     // eslint-disable-next-line no-underscore-dangle
     if (!cond._id && !cond.email) {
         return false;
     }
 
-    if (cond.email === 'newuser@xpto.com') {
+    // eslint-disable-next-line no-underscore-dangle
+    if (cond._id === unknownUser) {
+        return false;
+    }
+
+    if (cond.email === newUser) {
         return false;
     }
 
