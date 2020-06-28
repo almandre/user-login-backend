@@ -13,10 +13,17 @@ async function geolocate() {
     try {
         res = await axios.post(url, null, { params: { key } });
     } catch (error) {
-        console.log(`Geolocation Error: ${error.message}`);
+        if (error.response) {
+            const { data } = error.response;
+            console.log(`Geolocation Error: ${JSON.stringify(data.error)}`);
+        }
     }
 
-    return (res) ? res.data : res;
+    if (res) {
+        res = res.data;
+    }
+
+    return res;
 }
 
 module.exports = { geolocate };

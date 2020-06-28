@@ -3,7 +3,7 @@ const axios = require('axios').default;
 
 const geolocationService = require('../../../../src/services/google/geolocation');
 
-const mockGeolocation = () => ({
+const geolocate = () => ({
     data: {
         location: {
             lat: 33.3632256,
@@ -15,8 +15,18 @@ const mockGeolocation = () => ({
     statusText: 'OK'
 });
 
-const mockGeolocationError = () => {
-    throw new Error('Request failed');
+const geolocateWithError = () => {
+    const geolocation = {
+        response: {
+            data: {
+                error: {
+                    status: 400,
+                    message: 'API key not valid. Please pass a valid API key.'
+                }
+            }
+        }
+    };
+    throw geolocation;
 };
 
 jest.mock('axios');
@@ -31,20 +41,17 @@ describe('geolocation', () => {
             axios.post.mockRestore();
         });
 
-        it('should fetch the geolocation data successfully', async () => {
-            axios.post.mockImplementation(mockGeolocation);
+        test('should fetch the geolocation data successfully', async () => {
+            axios.post.mockImplementation(geolocate);
 
             const geolocation = await geolocationService.geolocate();
 
             expect(axios.post).toHaveBeenCalled();
             expect(geolocation).toHaveProperty('location');
-            expect(geolocation).toHaveProperty('accuracy');
-            expect(geolocation.location).toHaveProperty('lat');
-            expect(geolocation.location).toHaveProperty('lng');
         });
 
-        it('should not find any geolocation data', async () => {
-            axios.post.mockImplementation(mockGeolocationError);
+        test('should not find any geolocation data', async () => {
+            axios.post.mockImplementation(geolocateWithError);
 
             const geolocation = await geolocationService.geolocate();
 

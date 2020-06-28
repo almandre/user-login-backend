@@ -5,7 +5,7 @@
   "main": "app.js",
   "scripts": {
     "start": "nodemon src/app.js",
-    "test": "jest --coverage __tests__/src/**/*spec.js --unhandled-rejections=none",
+    "test": "jest --coverage --unhandled-rejections=none",
     "lint": "eslint ."
   },
   "author": "",
