@@ -1,15 +1,14 @@
 /* eslint-disable no-undef */
-const { Types } = require('mongoose');
-const moment = require('moment');
 const httpStatus = require('http-status-codes');
 
 const userController = require('../../../src/user/user.controller');
-const userHandlers = require('../../../src/user/handlers');
 const geolocationService = require('../../../src/services/google/geolocation');
+
+jest.mock('../../../src/user/user.model');
 
 const mockUser = {
     name: 'User 1',
-    email: 'user1@xpto.com',
+    email: 'newuser@xpto.com',
     password: '123456',
     phones: [
         {
@@ -20,28 +19,17 @@ const mockUser = {
     zip_code: '12345-678'
 };
 
-const mockUserResponse = {
-    _id: Types.ObjectId().toHexString(),
-    name: 'User 1',
-    email: 'user1@xpto.com',
-    phones: [
-        {
-            number: 123456789,
-            area_code: 11
-        }
-    ],
-    zip_code: '12345-678',
-    date_created: moment().valueOf(),
-    date_modified: null,
-    last_login: moment().valueOf()
-};
-
 const mockUserLogin = {
     email: 'user1@xpto.com',
     password: '123456'
 };
 
+const mockUserId = '5ef227e1013dce25987dcb6a';
+
 const mockCtx = {
+    set: jest.fn((key, value) => {
+        mockCtx.response = { header: { [key]: value } };
+    }).mockName('setAuthToken'),
     throw: jest.fn((status, message) => {
             mockCtx.response = { status, message };
             const err = new Error(message);
@@ -49,6 +37,8 @@ const mockCtx = {
             throw err;
         }).mockName('throwError'),
     mockRestore: () => {
+        mockCtx.status = null;
+        mockCtx.body = null;
         mockCtx.params = null;
         mockCtx.request = {
             header: null,
@@ -59,114 +49,61 @@ const mockCtx = {
     }
 };
 
+const userElements = ['_id', 'name', 'email', 'phones', 'zip_code', 'date_created', 'last_login'];
+const securityElements = ['password', 'token'];
+
 describe('user.controller', () => {
     afterEach(() => {
         mockCtx.mockRestore();
     });
 
     describe('signup', () => {
-        let geolocateSpy;
-        let signupUserSpy;
+        let geolocate;
 
         beforeEach(() => {
-            geolocateSpy = jest
+            geolocate = jest
                 .spyOn(geolocationService, 'geolocate')
                 .mockReturnValue(null)
                 .mockName('geolocate');
-
-            signupUserSpy = jest
-                .spyOn(userHandlers, 'signupUser')
-                .mockImplementation((ctx) => {
-                    ctx.response = {
-                        header: {
-                            'Auth-Token': 'string'
-                        }
-                    };
-
-                    return { ...mockUserResponse };
-                })
-                .mockName('signupUser');
         });
 
         afterEach(() => {
-            signupUserSpy.mockRestore();
-            geolocateSpy.mockRestore();
+            geolocate.mockRestore();
         });
 
-        it('should signup a new user', async () => {
+        test('should signup a new user', async () => {
             mockCtx.request = { body: { ...mockUser } };
 
             await userController.signup(mockCtx);
 
-            expect(geolocateSpy).toHaveBeenCalled();
-            expect(signupUserSpy).toHaveBeenCalled();
+            expect(geolocate).toHaveBeenCalledTimes(1);
             expect(mockCtx.status).toBe(httpStatus.CREATED);
             expect(mockCtx.response.header).toHaveProperty('Auth-Token');
-            expect(mockCtx.body).toMatchObject(mockUserResponse);
+            expect(Object.keys(mockCtx.body)).toEqual(expect.arrayContaining(userElements));
+            expect(Object.keys(mockCtx.body)).not.toEqual(expect.arrayContaining(securityElements));
         });
     });
 
     describe('login', () => {
-        let loginUserSpy;
-
-        beforeEach(() => {
-            loginUserSpy = jest
-                .spyOn(userHandlers, 'loginUser')
-                .mockImplementation((ctx) => {
-                    ctx.response = {
-                        header: {
-                            'Auth-Token': 'string'
-                        }
-                    };
-
-                    ctx.status = httpStatus.OK;
-
-                    return { ...mockUserResponse };
-                })
-                .mockName('signupUser');
-        });
-
-        afterEach(() => {
-            loginUserSpy.mockRestore();
-        });
-
-        it('should login to the application', async () => {
+        test('should login to the application', async () => {
             mockCtx.request = { body: { ...mockUserLogin } };
 
             await userController.login(mockCtx);
 
-            expect(loginUserSpy).toHaveBeenCalled();
-            expect(mockCtx.status).toBe(httpStatus.OK);
             expect(mockCtx.response.header).toHaveProperty('Auth-Token');
-            expect(mockCtx.body).toMatchObject(mockUserResponse);
+            expect(Object.keys(mockCtx.body)).toEqual(expect.arrayContaining(userElements));
+            expect(Object.keys(mockCtx.body)).not.toEqual(expect.arrayContaining(securityElements));
         });
     });
 
     describe('get', () => {
-        let getUserSpy;
-
-        beforeEach(() => {
-            getUserSpy = jest
-                .spyOn(userHandlers, 'getUser')
-                .mockImplementation((ctx) => {
-                    ctx.status = httpStatus.OK;
-                    return { ...mockUserResponse };
-                })
-                .mockName('getUser');
-        });
-
-        afterEach(() => {
-            getUserSpy.mockRestore();
-        });
-
-        it('should get the user data', async () => {
-            mockCtx.params = { id: Types.ObjectId() };
+        test('should get the user data', async () => {
+            mockCtx.params = { id: mockUserId };
 
             await userController.get(mockCtx);
 
-            expect(getUserSpy).toHaveBeenCalled();
-            expect(mockCtx.status).toBe(httpStatus.OK);
-            expect(mockCtx.body).toMatchObject(mockUserResponse);
+            expect(Object.keys(mockCtx.body)).toEqual(expect.arrayContaining(userElements));
+            expect(Object.keys(mockCtx.body)).not.toEqual(expect.arrayContaining(securityElements));
         });
     });
 });
