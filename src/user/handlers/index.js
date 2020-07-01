@@ -1,5 +1,5 @@
-const signupUser = require('./signup-user.handler');
-const loginUser = require('./login-user.handler');
-const getUser = require('./get-user.handler');
+const signupUser = require('./signup-user');
+const loginUser = require('./login-user');
+const getUser = require('./get-user');
 
 module.exports = { signupUser, loginUser, getUser };

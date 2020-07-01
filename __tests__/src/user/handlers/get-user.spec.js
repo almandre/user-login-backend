@@ -1,7 +1,7 @@
 /* eslint-disable no-undef */
 const httpStatus = require('http-status-codes');
 
-const getUser = require('../../../../src/user/handlers/get-user.handler');
+const getUser = require('../../../../src/user/handlers/get-user');
 
 jest.mock('../../../../src/user/user.model');
 
@@ -27,7 +27,7 @@ const mockUserId = '5ef227e1013dce25987dcb6a';
 const userElements = ['_id', 'name', 'email', 'phones', 'zip_code', 'date_created', 'last_login'];
 const securityElements = ['password', 'token'];
 
-describe('get-user.handler', () => {
+describe('get-users', () => {
     describe('getUser', () => {
         test('should get the user data', async () => {
             const projection = { password: 0, token: 0, __v: 0 };

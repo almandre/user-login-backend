@@ -1,7 +1,7 @@
 /* eslint-disable no-undef */
 const httpStatus = require('http-status-codes');
 
-const loginUser = require('../../../../src/user/handlers/login-user.handler');
+const signupUser = require('../../../../src/user/handlers/signup-user');
 
 jest.mock('../../../../src/user/user.model');
 
@@ -25,46 +25,47 @@ const mockCtx = {
     }
 };
 
-const mockUserEmail = 'user1@xpto.com';
-const mockUserPassword = '123456';
+const mockUser = {
+    name: 'User 1',
+    email: 'user1@xpto.com',
+    password: '123456',
+    phones: [
+        {
+            number: 123456789,
+            area_code: 11
+        }
+    ],
+    zip_code: '12345-678'
+};
 
 const userElements = ['_id', 'name', 'email', 'phones', 'zip_code', 'date_created', 'last_login'];
 const securityElements = ['password', 'token'];
 
-describe('login-user.handler', () => {
+describe('signup-user', () => {
     beforeEach(() => {
         mockCtx.mockRestore();
-    });
+   });
 
-    describe('loginUser', () => {
-        test('should login to the application', async () => {
-            const result = await loginUser(mockCtx, mockUserEmail, mockUserPassword);
+    describe('signupUser', () => {
+        test('should signup a new user', async () => {
+            const newUser = { ...mockUser };
+            newUser.email = 'newuser@xpto.com';
 
-            expect(mockCtx.set).toHaveBeenCalledTimes(1);
+            const result = await signupUser(mockCtx, newUser);
+
+            expect(mockCtx.set).toHaveBeenCalled();
             expect(mockCtx.response.header).toHaveProperty('Auth-Token');
             expect(typeof mockCtx.response.header['Auth-Token']).toBe('string');
-
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
             expect(Object.keys(result)).not.toEqual(expect.arrayContaining(securityElements));
         });
 
-        test('should invalid the email', async () => {
+        test('should check an existing email sign up', async () => {
             try {
-                await loginUser(mockCtx, null);
+                await signupUser(mockCtx, mockUser);
             } catch (err) {
-                expect(err.status).toBe(httpStatus.UNAUTHORIZED);
-                expect(err.message).toBe('Invalid user or password');
-            }
-
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
-        });
-
-        test('should invalid the password', async () => {
-            try {
-                await loginUser(mockCtx, mockUserEmail, '999999');
-            } catch (err) {
-                expect(err.status).toBe(httpStatus.UNAUTHORIZED);
-                expect(err.message).toBe('Invalid user or password');
+                expect(err.status).toBe(httpStatus.UNPROCESSABLE_ENTITY);
+                expect(err.message).toBe('Email already exists');
             }
 
             expect(mockCtx.throw).toHaveBeenCalledTimes(1);
