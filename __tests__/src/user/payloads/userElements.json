@@ -1,0 +1,9 @@
+[
+    "_id",
+    "name",
+    "email",
+    "phones",
+    "zip_code",
+    "date_created",
+    "last_login"
+]

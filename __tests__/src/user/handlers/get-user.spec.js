@@ -3,6 +3,10 @@ const httpStatus = require('http-status-codes');
 
 const getUser = require('../../../../src/user/handlers/get-user');
 
+const userId = require('../payloads/userId.json');
+const userElements = require('../payloads/userElements.json');
+const userSecurityElements = require('../payloads/userSecurityElements.json');
+
 jest.mock('../../../../src/user/user.model');
 
 const mockCtx = {
@@ -22,27 +26,22 @@ const mockCtx = {
     }
 };
 
-const mockUserId = '5ef227e1013dce25987dcb6a';
-
-const userElements = ['_id', 'name', 'email', 'phones', 'zip_code', 'date_created', 'last_login'];
-const securityElements = ['password', 'token'];
-
 describe('get-users', () => {
     describe('getUser', () => {
         test('should get the user data', async () => {
             const projection = { password: 0, token: 0, __v: 0 };
 
-            const result = await getUser(mockCtx, mockUserId, projection);
+            const result = await getUser(mockCtx, userId, projection);
 
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
-            expect(Object.keys(result)).not.toEqual(expect.arrayContaining(securityElements));
+            expect(Object.keys(result)).not.toEqual(expect.arrayContaining(userSecurityElements));
         });
 
         test('should get the user data with no projection', async () => {
-            const result = await getUser(mockCtx, mockUserId);
+            const result = await getUser(mockCtx, userId);
 
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
-            expect(Object.keys(result)).toEqual(expect.arrayContaining(securityElements));
+            expect(Object.keys(result)).toEqual(expect.arrayContaining(userSecurityElements));
         });
 
         test('should not find any user', async () => {

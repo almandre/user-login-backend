@@ -3,6 +3,10 @@ const httpStatus = require('http-status-codes');
 
 const loginUser = require('../../../../src/user/handlers/login-user');
 
+const userLogin = require('../payloads/userLogin.json');
+const userElements = require('../payloads/userElements.json');
+const userSecurityElements = require('../payloads/userSecurityElements.json');
+
 jest.mock('../../../../src/user/user.model');
 
 const mockCtx = {
@@ -25,12 +29,6 @@ const mockCtx = {
     }
 };
 
-const mockUserEmail = 'user1@xpto.com';
-const mockUserPassword = '123456';
-
-const userElements = ['_id', 'name', 'email', 'phones', 'zip_code', 'date_created', 'last_login'];
-const securityElements = ['password', 'token'];
-
 describe('login-user', () => {
     beforeEach(() => {
         mockCtx.mockRestore();
@@ -38,14 +36,14 @@ describe('login-user', () => {
 
     describe('loginUser', () => {
         test('should login to the application', async () => {
-            const result = await loginUser(mockCtx, mockUserEmail, mockUserPassword);
+            const result = await loginUser(mockCtx, userLogin.email, userLogin.password);
 
             expect(mockCtx.set).toHaveBeenCalledTimes(1);
             expect(mockCtx.response.header).toHaveProperty('Auth-Token');
             expect(typeof mockCtx.response.header['Auth-Token']).toBe('string');
 
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
-            expect(Object.keys(result)).not.toEqual(expect.arrayContaining(securityElements));
+            expect(Object.keys(result)).not.toEqual(expect.arrayContaining(userSecurityElements));
         });
 
         test('should invalid the email', async () => {
@@ -61,7 +59,7 @@ describe('login-user', () => {
 
         test('should invalid the password', async () => {
             try {
-                await loginUser(mockCtx, mockUserEmail, '999999');
+                await loginUser(mockCtx, userLogin.email, '999999');
             } catch (err) {
                 expect(err.status).toBe(httpStatus.UNAUTHORIZED);
                 expect(err.message).toBe('Invalid user or password');

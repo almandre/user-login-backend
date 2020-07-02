@@ -3,18 +3,7 @@ const httpStatus = require('http-status-codes');
 
 const userMiddleware = require('../../../../src/user/middleware');
 
-const mockUser = {
-    name: 'User 1',
-    email: 'user1@xpto.com',
-    password: '123456',
-    phones: [
-        {
-            number: 123456789,
-            area_code: 11
-        }
-    ],
-    zip_code: '12345-678'
-};
+const user = require('../payloads/user.json');
 
 const mockCtx = {
     throw: jest.fn((status, message) => {
@@ -45,7 +34,7 @@ describe('validate-user', () => {
     describe('validateUser', () => {
         beforeEach(() => {
             mockCtx.request = {
-                body: { ...mockUser }
+                body: { ...user }
             };
         });
 

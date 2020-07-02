@@ -3,6 +3,10 @@ const httpStatus = require('http-status-codes');
 
 const signupUser = require('../../../../src/user/handlers/signup-user');
 
+const user = require('../payloads/user.json');
+const userElements = require('../payloads/userElements.json');
+const userSecurityElements = require('../payloads/userSecurityElements.json');
+
 jest.mock('../../../../src/user/user.model');
 
 const mockCtx = {
@@ -25,22 +29,6 @@ const mockCtx = {
     }
 };
 
-const mockUser = {
-    name: 'User 1',
-    email: 'user1@xpto.com',
-    password: '123456',
-    phones: [
-        {
-            number: 123456789,
-            area_code: 11
-        }
-    ],
-    zip_code: '12345-678'
-};
-
-const userElements = ['_id', 'name', 'email', 'phones', 'zip_code', 'date_created', 'last_login'];
-const securityElements = ['password', 'token'];
-
 describe('signup-user', () => {
     beforeEach(() => {
         mockCtx.mockRestore();
@@ -48,7 +36,7 @@ describe('signup-user', () => {
 
     describe('signupUser', () => {
         test('should signup a new user', async () => {
-            const newUser = { ...mockUser };
+            const newUser = { ...user };
             newUser.email = 'newuser@xpto.com';
 
             const result = await signupUser(mockCtx, newUser);
@@ -57,12 +45,12 @@ describe('signup-user', () => {
             expect(mockCtx.response.header).toHaveProperty('Auth-Token');
             expect(typeof mockCtx.response.header['Auth-Token']).toBe('string');
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
-            expect(Object.keys(result)).not.toEqual(expect.arrayContaining(securityElements));
+            expect(Object.keys(result)).not.toEqual(expect.arrayContaining(userSecurityElements));
         });
 
         test('should check an existing email sign up', async () => {
             try {
-                await signupUser(mockCtx, mockUser);
+                await signupUser(mockCtx, user);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.UNPROCESSABLE_ENTITY);
                 expect(err.message).toBe('Email already exists');

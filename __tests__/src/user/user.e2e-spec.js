@@ -6,21 +6,9 @@ const mongoose = require('mongoose');
 
 const app = require('../../../src/app');
 const User = require('../../../src/user/user.model');
+const dummyUser = require('./payloads/user.json');
 
 const request = supertest.agent(app.server);
-
-const dummyUser = {
-    name: 'User 1',
-    email: 'user1@xpto.com',
-    password: '123456',
-    phones: [
-        {
-            number: 123456789,
-            area_code: 11
-        }
-    ],
-    zip_code: '12345-678'
-};
 
 const formatError = (message) => ({ mensagem: message });
 
