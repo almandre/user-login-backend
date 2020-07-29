@@ -10,6 +10,12 @@ dotenv.config();
 
 const saltRounds = Number(process.env.BCRYPT_SALTROUNDS) || 10;
 
+/**
+ * Evaluate if user email exists in database
+ *
+ * @param {import('koa-router').RouterContext} ctx Koa Router Context
+ * @param {string} email User email
+ */
 async function emailExist(ctx, email) {
     const foundUser = await User.findOne({ email });
 
@@ -18,6 +24,12 @@ async function emailExist(ctx, email) {
     }
 }
 
+/**
+ * Signup user in database
+ *
+ * @param {import('koa-router').RouterContext} ctx Koa Router Context
+ * @param {any} req User data
+ */
 async function signupUser(ctx, req) {
     const cond = { _id: Types.ObjectId() };
     const projection = { password: 0, token: 0, __v: 0 };

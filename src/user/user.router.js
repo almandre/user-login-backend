@@ -2,17 +2,19 @@ const Router = require('koa-router');
 const userMiddleware = require('./middleware');
 const userController = require('./user.controller');
 
-const router = new Router();
+const router = new Router({
+    prefix: '/users'
+});
 
-router.post('/users/signup',
+router.post('/signup',
     userMiddleware.validateUser,
     userController.signup);
 
-router.post('/users/login',
+router.post('/login',
     userMiddleware.validateLogin,
     userController.login);
 
-router.get('/users/:id',
+router.get('/:id',
     userMiddleware.authenticate,
     userMiddleware.validateId,
     userController.get);

@@ -5,6 +5,13 @@ const bcrypt = require('bcrypt');
 const User = require('../user.model');
 const util = require('../util');
 
+/**
+ * Validate the user password
+ *
+ * @param {import('koa-router').RouterContext} ctx Koa Router Context
+ * @param {string} data The data with no encrypted
+ * @param {string} encrypted The data to be compared against
+ */
 async function validatePassword(ctx, data, encrypted) {
     const isValid = await bcrypt.compare(data, encrypted);
 
@@ -13,6 +20,13 @@ async function validatePassword(ctx, data, encrypted) {
     }
 }
 
+/**
+ * Log user into the application
+ *
+ * @param {import('koa-router').RouterContext} ctx Koa Router Context
+ * @param {string} email User email
+ * @param {string} password User password
+ */
 async function loginUser(ctx, email, password) {
     const cond = { email };
     const projection = { token: 0, __v: 0 };

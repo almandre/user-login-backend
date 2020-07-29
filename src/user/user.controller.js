@@ -3,6 +3,10 @@ const httpStatus = require('http-status-codes');
 const userHandlers = require('./handlers');
 const geolocationService = require('../services/google/geolocation');
 
+/**
+ *
+ * @param {import('koa-router').RouterContext} ctx Koa Router Context
+ */
 async function signup(ctx) {
     const req = ctx.request.body;
 
@@ -19,6 +23,10 @@ async function signup(ctx) {
     ctx.status = httpStatus.CREATED;
 }
 
+/**
+ *
+ * @param {import('koa-router').RouterContext} ctx Koa Router Context
+ */
 async function login(ctx) {
     const req = ctx.request.body;
     const user = await userHandlers.loginUser(ctx, req.email, req.password);
@@ -26,6 +34,10 @@ async function login(ctx) {
     ctx.body = user;
 }
 
+/**
+ *
+ * @param {import('koa-router').RouterContext} ctx Koa Router Context
+ */
 async function get(ctx) {
     const { id } = ctx.params;
 
