@@ -1,10 +1,8 @@
 const jwt = require('jsonwebtoken');
-const dotenv = require('dotenv');
+const config = require('../../commons/config');
 
-dotenv.config();
-
-const secret = process.env.JWT_SECRET;
-const expiresIn = process.env.JWT_EXPIRESIN;
+const secret = config.JWT.SECRET;
+const expiresIn = config.JWT.EXPIRESIN;
 const options = { expiresIn };
 
 function generate(payload) {

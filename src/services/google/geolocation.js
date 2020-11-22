@@ -1,11 +1,9 @@
 /* eslint-disable no-console */
 const axios = require('axios').default;
-const dotenv = require('dotenv');
+const config = require('../../commons/config');
 
-dotenv.config();
-
-const key = process.env.GOOGLE_API_KEY;
-const url = process.env.GOOGLE_GEOLOCATION_API;
+const key = config.GOOGLE.API.KEY;
+const url = config.GOOGLE.GEOLOCATION.URI;
 
 async function geolocate() {
     let res;

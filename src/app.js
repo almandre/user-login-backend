@@ -1,13 +1,12 @@
 /* eslint-disable no-console */
 const Koa = require('koa');
 const bodyParser = require('koa-body');
-const dotenv = require('dotenv');
+const config = require('./commons/config');
 
 const commons = require('./commons');
 const userRouter = require('./user/user.router');
 
-dotenv.config();
-commons.db.connect(process.env.MONGODB_URI);
+commons.db.connect(config.MONGODB.URI);
 
 const app = new Koa();
 
@@ -17,8 +16,8 @@ app.use(userRouter.routes());
 
 const port = process.env.PORT;
 const log = () => {
-    console.log(`Environment: ${process.env.NODE_ENV}`);
-    console.log(`Running on port: ${port}`);
+    console.log(`Environment: ${config.ENV}`);
+    console.log(`Running on port: ${config.PORT}`);
 };
 
 const server = app.listen(port, log);

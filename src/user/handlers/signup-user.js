@@ -1,14 +1,12 @@
 const httpStatus = require('http-status-codes');
 const bcrypt = require('bcrypt');
 const { Types } = require('mongoose');
-const dotenv = require('dotenv');
 
 const User = require('../user.model');
 const util = require('../util');
+const config = require('../../commons/config');
 
-dotenv.config();
-
-const saltRounds = Number(process.env.BCRYPT_SALTROUNDS) || 10;
+const saltRounds = Number(config.BCRYPT.SALTROUNDS) || 10;
 
 /**
  * Evaluate if user email exists in database
