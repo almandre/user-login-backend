@@ -3,10 +3,10 @@ const bcrypt = require('bcrypt');
 const { Types } = require('mongoose');
 
 const User = require('../user.model');
-const util = require('../util');
-const { config } = require('../../commons');
+const { config, token } = require('../../commons');
 
 const saltRounds = Number(config.BCRYPT.SALTROUNDS) || 10;
+const secret = config.JWT.SECRET;
 
 /**
  * Evaluate if user email exists in database
@@ -39,13 +39,14 @@ async function signupUser(ctx, req) {
 
     // eslint-disable-next-line no-underscore-dangle
     doc._id = cond._id;
-    const token = util.token.generate(doc);
+    // eslint-disable-next-line no-underscore-dangle
+    const _token = token.generate(doc, secret);
 
     doc.password = await bcrypt.hash(req.password, saltRounds);
-    doc.token = token;
+    doc.token = _token;
 
     const user = await User.findOneAndUpdate(cond, doc, queryOptions);
-    ctx.set('Auth-Token', token);
+    ctx.set('Auth-Token', _token);
 
     return user;
 }

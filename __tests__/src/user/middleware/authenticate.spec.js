@@ -3,9 +3,11 @@ const httpStatus = require('http-status-codes');
 const { Types } = require('mongoose');
 const moment = require('moment');
 
-const token = require('../../../../src/user/util/token');
+const { token, config } = require('../../../../src/commons');
 const userMiddleware = require('../../../../src/user/middleware');
 const userHandlers = require('../../../../src/user/handlers');
+
+const secret = config.JWT.SECRET;
 
 const mockUser = {
     _id: Types.ObjectId().toHexString(),
@@ -24,7 +26,7 @@ const mockUser = {
     last_login: moment().valueOf()
 };
 
-const mockUserToken = token.generate(mockUser);
+const mockUserToken = token.generate(mockUser, secret);
 
 const mockCtx = {
     set: jest.fn((key, value) => {
@@ -108,7 +110,7 @@ describe('user.middleware', () => {
             const user = { ...mockUser };
             user.date_created = moment().subtract(1, 'days');
 
-            mockCtx.request.header = { 'auth-token': token.generate(user) };
+            mockCtx.request.header = { 'auth-token': token.generate(user, secret) };
 
             try {
                 await userMiddleware.authenticate(mockCtx, mockNext);
@@ -140,7 +142,7 @@ describe('user.middleware', () => {
             // eslint-disable-next-line no-underscore-dangle
             unknownUser._id = '5ef4b7dafb58aa05b0bf74a8';
 
-            mockCtx.request.header = { 'auth-token': token.generate(unknownUser) };
+            mockCtx.request.header = { 'auth-token': token.generate(unknownUser, secret) };
 
             try {
                 await userMiddleware.authenticate(mockCtx, mockNext);

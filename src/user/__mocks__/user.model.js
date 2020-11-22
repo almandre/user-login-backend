@@ -2,9 +2,11 @@
 const moment = require('moment');
 const bCrypt = require('bcrypt');
 
-const token = require('../util/token');
+const { token, config } = require('../../commons');
 
 const model = jest.createMockFromModule('../user.model');
+
+const secret = config.JWT.SECRET;
 
 const mockUser = {
     name: 'User 1',
@@ -58,7 +60,7 @@ const findOne = async (cond, projection) => {
             user.password = await bCrypt.hash('123456', 10);
         }
         if (projection.token !== 0) {
-            user.token = token.generate(user);
+            user.token = token.generate(user, secret);
         }
         // eslint-disable-next-line no-underscore-dangle
         if (projection.__v !== 0) {

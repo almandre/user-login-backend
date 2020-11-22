@@ -1,11 +1,12 @@
 const jwt = require('jsonwebtoken');
-const { config } = require('../../commons');
+const config = require('./config');
 
-const secret = config.JWT.SECRET;
 const expiresIn = config.JWT.EXPIRESIN;
-const options = { expiresIn };
 
-function generate(payload) {
+// eslint-disable-next-line no-underscore-dangle
+const _options = { expiresIn };
+
+function generate(payload, secret, options = _options) {
     // eslint-disable-next-line no-underscore-dangle
     const _payload = (payload._doc) ? { ...payload._doc } : { ...payload };
 
@@ -17,7 +18,7 @@ function generate(payload) {
     return token;
 }
 
-function verify(token) {
+function verify(token, secret, options = _options) {
     const decodedToken = jwt.verify(token, secret, options);
 
     return decodedToken;

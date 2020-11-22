@@ -1,7 +1,9 @@
 const httpStatus = require('http-status-codes');
 
-const util = require('../util');
 const userHandlers = require('../handlers');
+const { token, config } = require('../../commons');
+
+const secret = config.JWT.SECRET;
 
 function validateToken(ctx, source, target) {
     if (source !== target) {
@@ -10,11 +12,12 @@ function validateToken(ctx, source, target) {
 }
 
 async function authenticate(ctx, next) {
-    const token = ctx.request.header['auth-token'];
+    // eslint-disable-next-line no-underscore-dangle
+    const _token = ctx.request.header['auth-token'];
     let user;
 
     try {
-        const decodedToken = util.token.verify(token);
+        const decodedToken = token.verify(_token, secret);
 
         // eslint-disable-next-line no-underscore-dangle
         user = await userHandlers.getUser(ctx, decodedToken._id);
@@ -32,7 +35,7 @@ async function authenticate(ctx, next) {
 
     if (user) {
         // eslint-disable-next-line no-underscore-dangle
-        validateToken(ctx, user._doc.token, token);
+        validateToken(ctx, user._doc.token, _token);
     }
 
     await next();
