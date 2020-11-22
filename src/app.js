@@ -1,17 +1,15 @@
 /* eslint-disable no-console */
 const Koa = require('koa');
 const bodyParser = require('koa-body');
-const config = require('./commons/config');
-
-const commons = require('./commons');
+const { db, error, config } = require('./commons');
 const userRouter = require('./user/user.router');
 
-commons.db.connect(config.MONGODB.URI);
+db.connect(config.MONGODB.URI);
 
 const app = new Koa();
 
 app.use(bodyParser());
-app.use(commons.error.format());
+app.use(error.format());
 app.use(userRouter.routes());
 
 const port = process.env.PORT;

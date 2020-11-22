@@ -4,7 +4,7 @@ const { Types } = require('mongoose');
 
 const User = require('../user.model');
 const util = require('../util');
-const config = require('../../commons/config');
+const { config } = require('../../commons');
 
 const saltRounds = Number(config.BCRYPT.SALTROUNDS) || 10;
 

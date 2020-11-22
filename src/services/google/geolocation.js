@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 const axios = require('axios').default;
-const config = require('../../commons/config');
+const { config } = require('../../commons');
 
 const key = config.GOOGLE.API.KEY;
 const url = config.GOOGLE.GEOLOCATION.URI;

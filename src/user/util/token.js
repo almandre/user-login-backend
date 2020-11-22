@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const config = require('../../commons/config');
+const { config } = require('../../commons');
 
 const secret = config.JWT.SECRET;
 const expiresIn = config.JWT.EXPIRESIN;
