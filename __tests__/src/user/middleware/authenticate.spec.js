@@ -6,6 +6,7 @@ const moment = require('moment');
 const { token, config } = require('../../../../src/commons');
 const userMiddleware = require('../../../../src/user/middleware');
 const userHandlers = require('../../../../src/user/handlers');
+const { ctx, next } = require('../../helpers/index');
 
 const secret = config.JWT.SECRET;
 
@@ -28,30 +29,7 @@ const mockUser = {
 
 const mockUserToken = token.generate(mockUser, secret);
 
-const mockCtx = {
-    set: jest.fn((key, value) => {
-        mockCtx.response = { header: { [key]: value } };
-    }).mockName('setAuthToken'),
-    throw: jest.fn((status, message) => {
-            mockCtx.response = { status, message };
-            const err = new Error(message);
-            err.status = status;
-            throw err;
-        }).mockName('throwError'),
-    mockRestore: () => {
-        mockCtx.params = null;
-        mockCtx.request = {
-            header: null,
-            body: null
-        };
-        mockCtx.response = null;
-        mockCtx.throw.mockRestore();
-    }
-};
-
-const mockNext = jest.fn().mockName('next');
-
-const getUserResponse = (ctx, id) => {
+const getUserResponse = (id) => {
     const unknownUser = '5ef4b7dafb58aa05b0bf74a8';
 
     if (id === unknownUser) {
@@ -68,9 +46,9 @@ const getUserResponse = (ctx, id) => {
     // eslint-disable-next-line no-underscore-dangle
     user._doc = { token: mockUserToken };
 
-    mockCtx.response = { body: user };
+    ctx.response = { body: user };
 
-    mockCtx.response.status = httpStatus.OK;
+    ctx.response.status = httpStatus.OK;
 
     return user;
 };
@@ -79,8 +57,8 @@ const mockExpiredToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRlX2NyZWF0Z
 
 describe('user.middleware', () => {
     beforeEach(() => {
-        mockCtx.mockRestore();
-        mockNext.mockRestore();
+        ctx.mockRestore();
+        next.mockRestore();
     });
 
     describe('authenticate', () => {
@@ -98,42 +76,42 @@ describe('user.middleware', () => {
         });
 
         test('should authenticate user successfully', async () => {
-            mockCtx.request.header = { 'auth-token': mockUserToken };
+            ctx.request.header = { 'auth-token': mockUserToken };
 
-            await userMiddleware.authenticate(mockCtx, mockNext);
+            await userMiddleware.authenticate(ctx, next);
 
             expect(getUser).toHaveBeenCalledTimes(1);
-            expect(mockNext).toHaveBeenCalledTimes(1);
+            expect(next).toHaveBeenCalledTimes(1);
         });
 
         test('should invalid old token', async () => {
             const user = { ...mockUser };
             user.date_created = moment().subtract(1, 'days');
 
-            mockCtx.request.header = { 'auth-token': token.generate(user, secret) };
+            ctx.request.header = { 'auth-token': token.generate(user, secret) };
 
             try {
-                await userMiddleware.authenticate(mockCtx, mockNext);
+                await userMiddleware.authenticate(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.CONFLICT);
                 expect(err.message).toBe('Access not allowed');
             }
 
             expect(getUser).toHaveBeenCalledTimes(1);
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
+            expect(ctx.throw).toHaveBeenCalledTimes(1);
         });
 
         test('should invalid malformed token', async () => {
-            mockCtx.request.header = { 'auth-token': 'wrong-token' };
+            ctx.request.header = { 'auth-token': 'wrong-token' };
 
             try {
-                await userMiddleware.authenticate(mockCtx, mockNext);
+                await userMiddleware.authenticate(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.UNAUTHORIZED);
                 expect(err.message).toBe('Access not allowed');
             }
 
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
+            expect(ctx.throw).toHaveBeenCalledTimes(1);
         });
 
         test('should not recognize the user decoded token', async () => {
@@ -142,30 +120,30 @@ describe('user.middleware', () => {
             // eslint-disable-next-line no-underscore-dangle
             unknownUser._id = '5ef4b7dafb58aa05b0bf74a8';
 
-            mockCtx.request.header = { 'auth-token': token.generate(unknownUser, secret) };
+            ctx.request.header = { 'auth-token': token.generate(unknownUser, secret) };
 
             try {
-                await userMiddleware.authenticate(mockCtx, mockNext);
+                await userMiddleware.authenticate(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.UNAUTHORIZED);
                 expect(err.message).toBe('Access not allowed');
             }
 
             expect(getUser).toHaveBeenCalledTimes(1);
-            expect(mockCtx.throw).toHaveBeenCalled();
+            expect(ctx.throw).toHaveBeenCalled();
         });
 
         test('should expire the user token', async () => {
-            mockCtx.request.header = { 'auth-token': mockExpiredToken };
+            ctx.request.header = { 'auth-token': mockExpiredToken };
 
             try {
-                await userMiddleware.authenticate(mockCtx, mockNext);
+                await userMiddleware.authenticate(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.UNAUTHORIZED);
                 expect(err.message).toBe('Invalid Session');
             }
 
-            expect(mockCtx.throw).toHaveBeenCalled();
+            expect(ctx.throw).toHaveBeenCalled();
         });
     });
 });

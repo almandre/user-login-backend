@@ -2,110 +2,91 @@
 const httpStatus = require('http-status-codes');
 
 const userMiddleware = require('../../../../src/user/middleware');
+const { ctx, next } = require('../../helpers/index');
 
 const user = require('../payloads/user.json');
 
-const mockCtx = {
-    throw: jest.fn((status, message) => {
-            mockCtx.response = { status, message };
-            const err = new Error(message);
-            err.status = status;
-            throw err;
-        }).mockName('throwError'),
-    mockRestore: () => {
-        mockCtx.params = null;
-        mockCtx.request = {
-            header: null,
-            body: null
-        };
-        mockCtx.response = null;
-        mockCtx.throw.mockRestore();
-    }
-};
-
-const mockNext = jest.fn().mockName('next');
-
 describe('validate-user', () => {
     afterEach(() => {
-        mockCtx.mockRestore();
-        mockNext.mockRestore();
+        ctx.mockRestore();
+        next.mockRestore();
     });
 
     describe('validateUser', () => {
         beforeEach(() => {
-            mockCtx.request = {
+            ctx.request = {
                 body: { ...user }
             };
         });
 
         test('should validate user successfully', async () => {
-            await userMiddleware.validateUser(mockCtx, mockNext);
-            expect(mockNext).toHaveBeenCalledTimes(1);
+            await userMiddleware.validateUser(ctx, next);
+            expect(next).toHaveBeenCalledTimes(1);
         });
 
         test('should require the user name', async () => {
-            delete mockCtx.request.body.name;
+            delete ctx.request.body.name;
 
             try {
-                await userMiddleware.validateUser(mockCtx, mockNext);
+                await userMiddleware.validateUser(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.BAD_REQUEST);
                 expect(err.message).toBe('"name" is required');
             }
 
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
+            expect(ctx.throw).toHaveBeenCalledTimes(1);
         });
 
         test('should require the user email', async () => {
-            delete mockCtx.request.body.email;
+            delete ctx.request.body.email;
 
             try {
-                await userMiddleware.validateUser(mockCtx, mockNext);
+                await userMiddleware.validateUser(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.BAD_REQUEST);
                 expect(err.message).toBe('"email" is required');
             }
 
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
+            expect(ctx.throw).toHaveBeenCalledTimes(1);
         });
 
         test('should require the user password', async () => {
-            delete mockCtx.request.body.password;
+            delete ctx.request.body.password;
 
             try {
-                await userMiddleware.validateUser(mockCtx, mockNext);
+                await userMiddleware.validateUser(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.BAD_REQUEST);
                 expect(err.message).toBe('"password" is required');
             }
 
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
+            expect(ctx.throw).toHaveBeenCalledTimes(1);
         });
 
         test('should require the user phones', async () => {
-            delete mockCtx.request.body.phones;
+            delete ctx.request.body.phones;
 
             try {
-                await userMiddleware.validateUser(mockCtx, mockNext);
+                await userMiddleware.validateUser(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.BAD_REQUEST);
                 expect(err.message).toBe('"phones" is required');
             }
 
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
+            expect(ctx.throw).toHaveBeenCalledTimes(1);
         });
 
         test('should require the user zip code', async () => {
-            delete mockCtx.request.body.zip_code;
+            delete ctx.request.body.zip_code;
 
             try {
-                await userMiddleware.validateUser(mockCtx, mockNext);
+                await userMiddleware.validateUser(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.BAD_REQUEST);
                 expect(err.message).toBe('"zip_code" is required');
             }
 
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
+            expect(ctx.throw).toHaveBeenCalledTimes(1);
         });
     });
 });

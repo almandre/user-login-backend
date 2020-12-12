@@ -2,70 +2,51 @@
 const httpStatus = require('http-status-codes');
 
 const userMiddleware = require('../../../../src/user/middleware');
+const { ctx, next } = require('../../helpers/index');
 
 const userLogin = require('../payloads/userLogin.json');
 
-const mockCtx = {
-    throw: jest.fn((status, message) => {
-            mockCtx.response = { status, message };
-            const err = new Error(message);
-            err.status = status;
-            throw err;
-        }).mockName('throwError'),
-    mockRestore: () => {
-        mockCtx.params = null;
-        mockCtx.request = {
-            header: null,
-            body: null
-        };
-        mockCtx.response = null;
-        mockCtx.throw.mockRestore();
-    }
-};
-
-const mockNext = jest.fn().mockName('next');
-
 describe('validate-login', () => {
     afterEach(() => {
-        mockCtx.mockRestore();
-        mockNext.mockRestore();
+        ctx.mockRestore();
+        next.mockRestore();
     });
 
     describe('validateLogin', () => {
         beforeEach(() => {
-            mockCtx.request = { body: { ...userLogin } };
+            ctx.request = { body: { ...userLogin } };
         });
 
         test('should validate login user login successfully', async () => {
-            await userMiddleware.validateLogin(mockCtx, mockNext);
+            await userMiddleware.validateLogin(ctx, next);
 
-            expect(mockNext).toHaveBeenCalledTimes(1);
+            expect(next).toHaveBeenCalledTimes(1);
         });
 
         test('should require the user email', async () => {
-            delete mockCtx.request.body.email;
+            delete ctx.request.body.email;
 
             try {
-                await userMiddleware.validateLogin(mockCtx, mockNext);
+                await userMiddleware.validateLogin(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.BAD_REQUEST);
                 expect(err.message).toBe('"email" is required');
             }
 
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
+            expect(ctx.throw).toHaveBeenCalledTimes(1);
         });
 
         test('should require the user password', async () => {
-            delete mockCtx.request.body.password;
+            delete ctx.request.body.password;
 
             try {
-                await userMiddleware.validateLogin(mockCtx, mockNext);
+                await userMiddleware.validateLogin(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.BAD_REQUEST);
                 expect(err.message).toBe('"email" missing required peer "password"');
             }
 
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
+            expect(ctx.throw).toHaveBeenCalledTimes(1);
         });
     });
 });

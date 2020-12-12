@@ -3,53 +3,34 @@ const httpStatus = require('http-status-codes');
 const { Types } = require('mongoose');
 
 const userMiddleware = require('../../../../src/user/middleware');
-
-const mockCtx = {
-    throw: jest.fn((status, message) => {
-            mockCtx.response = { status, message };
-            const err = new Error(message);
-            err.status = status;
-            throw err;
-        }).mockName('throwError'),
-    mockRestore: () => {
-        mockCtx.params = null;
-        mockCtx.request = {
-            header: null,
-            body: null
-        };
-        mockCtx.response = null;
-        mockCtx.throw.mockRestore();
-    }
-};
-
-const mockNext = jest.fn().mockName('next');
+const { ctx, next } = require('../../helpers/index');
 
 describe('validate-id', () => {
     afterEach(() => {
-        mockCtx.mockRestore();
-        mockNext.mockRestore();
+        ctx.mockRestore();
+        next.mockRestore();
     });
 
     describe('validateId', () => {
         test('should validate user id successfully', async () => {
-            mockCtx.params = { id: `${Types.ObjectId()}` };
+            ctx.params = { id: `${Types.ObjectId()}` };
 
-            userMiddleware.validateId(mockCtx, mockNext);
+            userMiddleware.validateId(ctx, next);
 
-            expect(mockNext).toHaveBeenCalledTimes(1);
+            expect(next).toHaveBeenCalledTimes(1);
         });
 
         test('should invalid user id', async () => {
-            mockCtx.params = { id: `${0}` };
+            ctx.params = { id: `${0}` };
 
             try {
-                await userMiddleware.validateId(mockCtx, mockNext);
+                await userMiddleware.validateId(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.BAD_REQUEST);
                 expect(err.message).toBe('Invalid id');
             }
 
-            expect(mockCtx.throw).toHaveBeenCalledTimes(1);
+            expect(ctx.throw).toHaveBeenCalledTimes(1);
         });
     });
 });
