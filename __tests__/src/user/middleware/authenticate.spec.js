@@ -1,12 +1,12 @@
-/* eslint-disable no-undef */
+/* global jest, describe, test, expect, beforeEach, afterEach */
 const httpStatus = require('http-status-codes');
 const { Types } = require('mongoose');
 const moment = require('moment');
+const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const { token, config } = require('../../../../src/commons');
 const userMiddleware = require('../../../../src/user/middleware');
 const userHandlers = require('../../../../src/user/handlers');
-const { ctx, next } = require('../../helpers/index');
 
 const secret = config.JWT.SECRET;
 
@@ -29,7 +29,7 @@ const mockUser = {
 
 const mockUserToken = token.generate(mockUser, secret);
 
-const getUserResponse = (id) => {
+const getMockUser = (ctx, id) => {
     const unknownUser = '5ef4b7dafb58aa05b0bf74a8';
 
     if (id === unknownUser) {
@@ -46,18 +46,15 @@ const getUserResponse = (id) => {
     // eslint-disable-next-line no-underscore-dangle
     user._doc = { token: mockUserToken };
 
-    ctx.response = { body: user };
-
-    ctx.response.status = httpStatus.OK;
-
     return user;
 };
 
 const mockExpiredToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRlX2NyZWF0ZWQiOjE1OTI5MjgxNTE2NjUsImxhc3RfbG9naW4iOjE1OTI5MjgyNDc1NTcsIl9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YSIsImVtYWlsIjoidGVzdEB4cHRvLmNvbSIsIm5hbWUiOiJUZXN0IiwicGFzc3dvcmQiOiIkMmIkMTAkRGNUa1phT2MyQ2l1YkkweWExeEZsTy5sZWYxU0hHNm9aNkVmSUFlallaY0szLmNlOGJyZkciLCJwaG9uZXMiOlt7Il9pZCI6IjVlZjIyN2UxMDEzZGNlMjU5ODdkY2I2YiIsIm51bWJlciI6MTIzNDEyMzQ1LCJhcmVhX2NvZGUiOjExfV0sInppcF9jb2RlIjoiMTIzNDUtMTIzIiwiaWF0IjoxNTkyOTI4MjQ3LCJleHAiOjE1OTI5MjgyNDd9.qdH5_UmS3c8pOluYq5T9WgakVgRbRMwO-9Pv6v0kUzw';
 
 describe('user.middleware', () => {
+    const next = jest.fn().mockName('next');
+
     beforeEach(() => {
-        ctx.mockRestore();
         next.mockRestore();
     });
 
@@ -67,7 +64,7 @@ describe('user.middleware', () => {
         beforeEach(() => {
             getUser = jest
                 .spyOn(userHandlers, 'getUser')
-                .mockImplementation(getUserResponse)
+                .mockImplementation(getMockUser)
                 .mockName('getUser');
         });
 
@@ -76,7 +73,9 @@ describe('user.middleware', () => {
         });
 
         test('should authenticate user successfully', async () => {
-            ctx.request.header = { 'auth-token': mockUserToken };
+            const options = { headers: { 'auth-token': mockUserToken } };
+
+            const ctx = createMockContext(options);
 
             await userMiddleware.authenticate(ctx, next);
 
@@ -88,7 +87,9 @@ describe('user.middleware', () => {
             const user = { ...mockUser };
             user.date_created = moment().subtract(1, 'days');
 
-            ctx.request.header = { 'auth-token': token.generate(user, secret) };
+            const options = { headers: { 'auth-token': token.generate(user, secret) } };
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.authenticate(ctx, next);
@@ -102,7 +103,9 @@ describe('user.middleware', () => {
         });
 
         test('should invalid malformed token', async () => {
-            ctx.request.header = { 'auth-token': 'wrong-token' };
+            const options = { headers: { 'auth-token': 'wrong-token' } };
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.authenticate(ctx, next);
@@ -120,7 +123,9 @@ describe('user.middleware', () => {
             // eslint-disable-next-line no-underscore-dangle
             unknownUser._id = '5ef4b7dafb58aa05b0bf74a8';
 
-            ctx.request.header = { 'auth-token': token.generate(unknownUser, secret) };
+            const options = { headers: { 'auth-token': token.generate(unknownUser, secret) } };
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.authenticate(ctx, next);
@@ -134,7 +139,9 @@ describe('user.middleware', () => {
         });
 
         test('should expire the user token', async () => {
-            ctx.request.header = { 'auth-token': mockExpiredToken };
+            const options = { headers: { 'auth-token': mockExpiredToken } };
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.authenticate(ctx, next);

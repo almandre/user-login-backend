@@ -1,31 +1,37 @@
-/* eslint-disable no-undef */
+/* global jest, describe, test, expect, beforeEach, afterEach */
 const httpStatus = require('http-status-codes');
+const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const userMiddleware = require('../../../../src/user/middleware');
-const { ctx, next } = require('../../helpers/index');
 
 const user = require('../payloads/user.json');
 
 describe('validate-user', () => {
+    const next = jest.fn().mockName('next');
+
     afterEach(() => {
-        ctx.mockRestore();
         next.mockRestore();
     });
 
     describe('validateUser', () => {
+        const options = {};
+
         beforeEach(() => {
-            ctx.request = {
-                body: { ...user }
-            };
+            options.requestBody = { ...user };
         });
 
         test('should validate user successfully', async () => {
+            const ctx = createMockContext(options);
+
             await userMiddleware.validateUser(ctx, next);
+
             expect(next).toHaveBeenCalledTimes(1);
         });
 
         test('should require the user name', async () => {
-            delete ctx.request.body.name;
+            delete options.requestBody.name;
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.validateUser(ctx, next);
@@ -38,7 +44,9 @@ describe('validate-user', () => {
         });
 
         test('should require the user email', async () => {
-            delete ctx.request.body.email;
+            delete options.requestBody.email;
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.validateUser(ctx, next);
@@ -51,7 +59,9 @@ describe('validate-user', () => {
         });
 
         test('should require the user password', async () => {
-            delete ctx.request.body.password;
+            delete options.requestBody.password;
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.validateUser(ctx, next);
@@ -64,7 +74,9 @@ describe('validate-user', () => {
         });
 
         test('should require the user phones', async () => {
-            delete ctx.request.body.phones;
+            delete options.requestBody.phones;
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.validateUser(ctx, next);
@@ -77,7 +89,9 @@ describe('validate-user', () => {
         });
 
         test('should require the user zip code', async () => {
-            delete ctx.request.body.zip_code;
+            delete options.requestBody.zip_code;
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.validateUser(ctx, next);

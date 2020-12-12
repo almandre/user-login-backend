@@ -1,19 +1,28 @@
-/* eslint-disable no-undef */
+/* global jest, describe, test, expect, afterEach */
 const httpStatus = require('http-status-codes');
 const { Types } = require('mongoose');
+const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const userMiddleware = require('../../../../src/user/middleware');
-const { ctx, next } = require('../../helpers/index');
+
+const next = jest.fn().mockName('next');
 
 describe('validate-id', () => {
     afterEach(() => {
-        ctx.mockRestore();
         next.mockRestore();
     });
 
     describe('validateId', () => {
         test('should validate user id successfully', async () => {
-            ctx.params = { id: `${Types.ObjectId()}` };
+            const options = {
+                customProperties: {
+                    params: {
+                        id: Types.ObjectId()
+                    }
+                }
+            };
+
+            const ctx = createMockContext(options);
 
             userMiddleware.validateId(ctx, next);
 
@@ -21,7 +30,9 @@ describe('validate-id', () => {
         });
 
         test('should invalid user id', async () => {
-            ctx.params = { id: `${0}` };
+            const options = { customProperties: { params: { id: '0' } } };
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.validateId(ctx, next);

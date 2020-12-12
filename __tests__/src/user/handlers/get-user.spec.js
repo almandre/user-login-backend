@@ -1,8 +1,8 @@
-/* eslint-disable no-undef */
+/* global jest, describe, test, expect */
 const httpStatus = require('http-status-codes');
+const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const getUser = require('../../../../src/user/handlers/get-user');
-const { ctx } = require('../../helpers/index');
 
 const userId = require('../payloads/userId.json');
 const userElements = require('../payloads/userElements.json');
@@ -13,6 +13,8 @@ jest.mock('../../../../src/user/user.model');
 describe('get-users', () => {
     describe('getUser', () => {
         test('should get the user data', async () => {
+            const ctx = createMockContext();
+
             const projection = { password: 0, token: 0, __v: 0 };
 
             const result = await getUser(ctx, userId, projection);
@@ -22,6 +24,8 @@ describe('get-users', () => {
         });
 
         test('should get the user data with no projection', async () => {
+            const ctx = createMockContext();
+
             const result = await getUser(ctx, userId);
 
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
@@ -29,6 +33,8 @@ describe('get-users', () => {
         });
 
         test('should not find any user', async () => {
+            const ctx = createMockContext();
+
             try {
                 await getUser(ctx, null);
             } catch (err) {
@@ -37,8 +43,6 @@ describe('get-users', () => {
             }
 
             expect(ctx.throw).toHaveBeenCalled();
-
-            ctx.mockRestore();
         });
     });
 });

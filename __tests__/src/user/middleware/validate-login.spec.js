@@ -1,30 +1,37 @@
-/* eslint-disable no-undef */
+/* global jest, describe, test, expect, beforeEach, afterEach */
 const httpStatus = require('http-status-codes');
+const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const userMiddleware = require('../../../../src/user/middleware');
-const { ctx, next } = require('../../helpers/index');
 
 const userLogin = require('../payloads/userLogin.json');
 
 describe('validate-login', () => {
+    const next = jest.fn().mockName('next');
+
     afterEach(() => {
-        ctx.mockRestore();
         next.mockRestore();
     });
 
     describe('validateLogin', () => {
+        const options = {};
+
         beforeEach(() => {
-            ctx.request = { body: { ...userLogin } };
+            options.requestBody = { ...userLogin };
         });
 
         test('should validate login user login successfully', async () => {
+            const ctx = createMockContext(options);
+
             await userMiddleware.validateLogin(ctx, next);
 
             expect(next).toHaveBeenCalledTimes(1);
         });
 
         test('should require the user email', async () => {
-            delete ctx.request.body.email;
+            delete options.requestBody.email;
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.validateLogin(ctx, next);
@@ -37,7 +44,9 @@ describe('validate-login', () => {
         });
 
         test('should require the user password', async () => {
-            delete ctx.request.body.password;
+            delete options.requestBody.password;
+
+            const ctx = createMockContext(options);
 
             try {
                 await userMiddleware.validateLogin(ctx, next);

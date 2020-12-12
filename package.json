@@ -28,6 +28,7 @@
     "node": "^10.21.0"
   },
   "devDependencies": {
+    "@shopify/jest-koa-mocks": "^2.2.4",
     "@types/jest": "^26.0.3",
     "eslint": "^7.2.0",
     "eslint-config-airbnb-base": "^14.2.0",
