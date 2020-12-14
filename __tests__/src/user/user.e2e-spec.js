@@ -39,7 +39,7 @@ describe('Users', () => {
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.CREATED);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
-                    expect(res.header['auth-token']).toBeTruthy();
+                    expect(res.header['authorization']).toBeTruthy();
 
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
@@ -73,7 +73,7 @@ describe('Users', () => {
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.OK);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
-                    expect(res.header['auth-token']).toBeTruthy();
+                    expect(res.header['authorization']).toBeTruthy();
 
                     const user = JSON.parse(res.text);
                     expect(user).toHaveProperty('_id');
@@ -119,7 +119,7 @@ describe('Users', () => {
         it('should get the user data', async (done) => {
             request
                 .get(`/users/${dummyUserId}`)
-                .set('Auth-Token', dummyUserToken)
+                .set('authorization', dummyUserToken)
                 .end((err, res) => {
                     expect(res.status).toBe(httpStatus.OK);
                     expect(res.header['content-type']).toBe('application/json; charset=utf-8');
@@ -141,7 +141,7 @@ describe('Users', () => {
         it('should not find any user', async () => {
             await request
                 .get(`/users/${mongoose.Types.ObjectId()}`)
-                .set('Auth-Token', dummyUserToken)
+                .set('authorization', dummyUserToken)
                 .expect(httpStatus.NOT_FOUND)
                 .expect('Content-Type', 'application/json; charset=utf-8')
                 .expect(formatError('User not found'));

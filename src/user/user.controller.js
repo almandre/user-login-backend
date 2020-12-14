@@ -46,4 +46,19 @@ async function get(ctx) {
     ctx.body = user;
 }
 
-module.exports = { signup, login, get };
+/**
+ *
+ * @param {import('koa-router').RouterContext} ctx
+ */
+async function logout(ctx) {
+    ctx.session = null;
+
+    ctx.status = httpStatus.NO_CONTENT;
+}
+
+module.exports = {
+    signup,
+    login,
+    get,
+    logout
+};

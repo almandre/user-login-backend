@@ -14,15 +14,13 @@ describe('validate-id', () => {
 
     describe('validateId', () => {
         test('should validate user id successfully', async () => {
-            const options = {
+            const ctx = createMockContext({
                 customProperties: {
                     params: {
                         id: Types.ObjectId()
                     }
                 }
-            };
-
-            const ctx = createMockContext(options);
+            });
 
             userMiddleware.validateId(ctx, next);
 
@@ -30,9 +28,13 @@ describe('validate-id', () => {
         });
 
         test('should invalid user id', async () => {
-            const options = { customProperties: { params: { id: '0' } } };
-
-            const ctx = createMockContext(options);
+            const ctx = createMockContext({
+                customProperties: {
+                    params: {
+                        id: '0'
+                    }
+                }
+            });
 
             try {
                 await userMiddleware.validateId(ctx, next);

@@ -17,9 +17,6 @@ describe('login-user', () => {
 
             const result = await loginUser(ctx, userLogin.email, userLogin.password);
 
-            expect(ctx.response.header).toHaveProperty('auth-token');
-            expect(typeof ctx.response.header['auth-token']).toBe('string');
-
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
             expect(Object.keys(result)).not.toEqual(expect.arrayContaining(userSecurityElements));
         });

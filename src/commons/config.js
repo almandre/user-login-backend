@@ -6,6 +6,9 @@ module.exports = {
     APP: process.env.APP || 'koa-user',
     ENV: process.env.ENV || 'development',
     PORT: process.env.PORT || 3000,
+    KEYS: [
+        'some secret hurr'
+    ],
     MONGODB: {
         URI: process.env.MONGODB_URI || 'mongodb://localhost/koa-user'
     },

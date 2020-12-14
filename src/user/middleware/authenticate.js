@@ -1,41 +1,31 @@
+/* eslint-disable no-underscore-dangle */
 const httpStatus = require('http-status-codes');
 
-const userHandlers = require('../handlers');
 const { token, config } = require('../../commons');
 
 const secret = config.JWT.SECRET;
 
-function validateToken(ctx, source, target) {
-    if (source !== target) {
-        ctx.throw(httpStatus.CONFLICT, 'Access not allowed');
+function validateToken(ctx, _token) {
+    const { user } = ctx.session;
+
+    if (user) {
+        if (user.token !== _token) {
+            ctx.throw(httpStatus.CONFLICT, 'Access not allowed');
+        }
+    } else {
+        ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
     }
 }
 
 async function authenticate(ctx, next) {
-    // eslint-disable-next-line no-underscore-dangle
-    const _token = ctx.request.header['auth-token'];
-    let user;
+    const _token = ctx.request.header['authorization'];
 
     try {
-        const decodedToken = token.verify(_token, secret);
+        token.verify(_token, secret);
 
-        // eslint-disable-next-line no-underscore-dangle
-        user = await userHandlers.getUser(ctx, decodedToken._id);
+        validateToken(ctx, _token);
     } catch (err) {
-        if (err.name === 'TokenExpiredError') {
-            ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid Session');
-        }
-
-        if (err.status === httpStatus.NOT_FOUND) {
-            ctx.throw(httpStatus.UNAUTHORIZED, 'Access not allowed');
-        }
-
         ctx.throw(httpStatus.UNAUTHORIZED, err.message);
-    }
-
-    if (user) {
-        // eslint-disable-next-line no-underscore-dangle
-        validateToken(ctx, user._doc.token, _token);
     }
 
     await next();

@@ -20,8 +20,6 @@ describe('signup-user', () => {
 
             const result = await signupUser(ctx, newUser);
 
-            expect(ctx.response.header).toHaveProperty('auth-token');
-            expect(typeof ctx.response.header['auth-token']).toBe('string');
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
             expect(Object.keys(result)).not.toEqual(expect.arrayContaining(userSecurityElements));
         });

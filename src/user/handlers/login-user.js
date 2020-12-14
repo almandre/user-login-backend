@@ -3,9 +3,6 @@ const moment = require('moment');
 const bcrypt = require('bcrypt');
 
 const User = require('../user.model');
-const { token, config } = require('../../commons');
-
-const secret = config.JWT.SECRET;
 
 /**
  * Validate the user password
@@ -41,12 +38,7 @@ async function loginUser(ctx, email, password) {
 
         user.last_login = moment().valueOf();
 
-        // eslint-disable-next-line no-underscore-dangle
-        const _token = token.generate(user, secret);
-        user.token = _token;
-
         user = await User.findOneAndUpdate(cond, user, queryOptions);
-        ctx.set('Auth-Token', _token);
     } else {
         ctx.throw(httpStatus.UNAUTHORIZED, 'Invalid user or password');
     }
