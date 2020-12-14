@@ -1,29 +1,25 @@
-/* eslint-disable no-underscore-dangle */
-/* eslint-disable no-undef */
+/* global describe, test, expect, beforeAll, afterAll */
 const supertest = require('supertest');
 const httpStatus = require('http-status-codes');
 const mongoose = require('mongoose');
 
 const app = require('../../src/app');
 const User = require('../../src/user/user.model');
-const dummyUser = require('./payloads/user.json');
+
+const user = require('./payloads/user.json');
+const userElements = require('./payloads/userElements.json');
 
 const request = supertest.agent(app.server);
 
 const formatError = (message) => ({ mensagem: message });
+const contentType = 'application/json; charset=utf-8';
 
 describe('Users', () => {
-    let dummyUserId;
-    let dummyUserToken;
-    let dummyUserResponse;
-
-    beforeAll(() => {
-        dummyUserResponse = { ...dummyUser };
-        delete dummyUserResponse.password;
-    });
+    let userId;
+    let userToken;
 
     afterAll(async (done) => {
-        await User.deleteMany({ _id: dummyUserId }).exec();
+        await User.deleteMany({ _id: userId }).exec();
 
         mongoose.connection.close();
         app.server.close();
@@ -32,119 +28,107 @@ describe('Users', () => {
     });
 
     describe('POST /users/signup', () => {
-        it('should signup a new user', (done) => {
-            request
+        test('should signup a new user', async () => {
+            const response = await request
                 .post('/users/signup')
-                .send(dummyUser)
-                .end((err, res) => {
-                    expect(res.status).toBe(httpStatus.CREATED);
-                    expect(res.header['content-type']).toBe('application/json; charset=utf-8');
-                    expect(res.header['authorization']).toBeTruthy();
+                .send(user);
 
-                    const user = JSON.parse(res.text);
-                    expect(user).toHaveProperty('_id');
-                    expect(user).not.toHaveProperty('token');
-                    expect(user).toHaveProperty('date_created');
-                    expect(user).toHaveProperty('last_login');
-                    expect(typeof user.date_created).toBe('number');
-                    expect(typeof user.last_login).toBe('number');
-                    expect(user).not.toHaveProperty('password');
-                    expect(user).toMatchObject(dummyUserResponse);
+            expect(response.status).toBe(httpStatus.CREATED);
+            expect(response.header['content-type']).toBe(contentType);
+            expect(response.header['authorization']).toBeTruthy();
 
-                    done();
-                });
+            const data = JSON.parse(response.text);
+            expect(Object.keys(data)).toEqual(expect.arrayContaining(userElements));
         });
 
-        it('should check an existing email sign up', async () => {
-            await request
+        test('should check an existing signed up email', async () => {
+            const response = await request
                 .post('/users/signup')
-                .send(dummyUser)
-                .expect(httpStatus.UNPROCESSABLE_ENTITY)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Email already exists'));
+                .send(user);
+
+            expect(response.status).toBe(httpStatus.UNPROCESSABLE_ENTITY);
+            expect(response.header['content-type']).toBe(contentType);
+
+            const data = JSON.parse(response.text);
+            expect(data).toEqual(formatError('Email already exists'));
         });
     });
 
     describe('POST /users/login', () => {
-        it('should login to the application', (done) => {
-            request
+        test('should login to the application', async () => {
+            const response = await request
                 .post('/users/login')
-                .send({ email: dummyUser.email, password: dummyUser.password })
-                .end((err, res) => {
-                    expect(res.status).toBe(httpStatus.OK);
-                    expect(res.header['content-type']).toBe('application/json; charset=utf-8');
-                    expect(res.header['authorization']).toBeTruthy();
+                .send({ email: user.email, password: user.password });
 
-                    const user = JSON.parse(res.text);
-                    expect(user).toHaveProperty('_id');
-                    expect(user).not.toHaveProperty('token');
-                    expect(user).toHaveProperty('date_created');
-                    expect(user).toHaveProperty('last_login');
-                    expect(typeof user.date_created).toBe('number');
-                    expect(typeof user.last_login).toBe('number');
-                    expect(user).not.toHaveProperty('password');
-                    expect(user).toMatchObject(dummyUserResponse);
-                    expect(user.last_login).not.toBe(user.date_created);
+                expect(response.status).toBe(httpStatus.OK);
+                expect(response.header['content-type']).toBe(contentType);
+                expect(response.header['authorization']).toBeTruthy();
 
-                    done();
-                });
+                const data = JSON.parse(response.text);
+                expect(Object.keys(data)).toEqual(expect.arrayContaining(userElements));
         });
 
-        it('should invalid the email', async () => {
-            await request
+        test('should invalid the email', async () => {
+            const response = await request
                 .post('/users/login')
-                .send({ email: 'Invalid email', password: dummyUser.password })
-                .expect(httpStatus.UNAUTHORIZED)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Invalid user or password'));
+                .send({ email: 'Invalid email', password: user.password });
+
+                expect(response.status).toBe(httpStatus.UNAUTHORIZED);
+                expect(response.header['content-type']).toBe(contentType);
+
+                const data = JSON.parse(response.text);
+                expect(data).toEqual(formatError('Invalid user or password'));
         });
 
-        it('should invalid the password', async () => {
-            await request
+        test('should invalid the password', async () => {
+            const response = await request
                 .post('/users/login')
-                .send({ email: dummyUser.email, password: 'Invalid password' })
-                .expect(httpStatus.UNAUTHORIZED)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('Invalid user or password'));
+                .send({ email: user.email, password: 'Invalid password' });
+
+                expect(response.status).toBe(httpStatus.UNAUTHORIZED);
+                expect(response.header['content-type']).toBe(contentType);
+
+                const data = JSON.parse(response.text);
+                expect(data).toEqual(formatError('Invalid user or password'));
         });
     });
 
     describe('GET /users/:id', () => {
         beforeAll(async () => {
-            const user = await User.findOne({ email: dummyUser.email }, { password: 0 });
-            dummyUserId = user._id;
-            dummyUserToken = user.token;
+            const response = await request
+                .post('/users/login')
+                .send({ email: user.email, password: user.password });
+
+            userToken = response.header['authorization'];
+
+            const data = JSON.parse(response.text);
+
+            // eslint-disable-next-line no-underscore-dangle
+            userId = data._id;
         });
 
-        it('should get the user data', async (done) => {
-            request
-                .get(`/users/${dummyUserId}`)
-                .set('authorization', dummyUserToken)
-                .end((err, res) => {
-                    expect(res.status).toBe(httpStatus.OK);
-                    expect(res.header['content-type']).toBe('application/json; charset=utf-8');
+        test('should get the user data', async () => {
+            const response = await request
+                .get(`/users/${userId}`)
+                .set('authorization', userToken);
 
-                    const user = JSON.parse(res.text);
-                    expect(user).toHaveProperty('_id');
-                    expect(user).not.toHaveProperty('token');
-                    expect(user).toHaveProperty('date_created');
-                    expect(user).toHaveProperty('last_login');
-                    expect(typeof user.date_created).toBe('number');
-                    expect(typeof user.last_login).toBe('number');
-                    expect(user).not.toHaveProperty('password');
-                    expect(user).toMatchObject(dummyUserResponse);
+                expect(response.status).toBe(httpStatus.OK);
+                expect(response.header['content-type']).toBe(contentType);
 
-                    done();
-                });
+                const data = JSON.parse(response.text);
+                expect(Object.keys(data)).toEqual(expect.arrayContaining(userElements));
         });
 
-        it('should not find any user', async () => {
-            await request
+        test('should not find any user', async () => {
+            const response = await request
                 .get(`/users/${mongoose.Types.ObjectId()}`)
-                .set('authorization', dummyUserToken)
-                .expect(httpStatus.NOT_FOUND)
-                .expect('Content-Type', 'application/json; charset=utf-8')
-                .expect(formatError('User not found'));
+                .set('authorization', userToken);
+
+                expect(response.status).toBe(httpStatus.NOT_FOUND);
+                expect(response.header['content-type']).toBe(contentType);
+
+                const data = JSON.parse(response.text);
+                expect(data).toEqual(formatError('User not found'));
         });
     });
 });
