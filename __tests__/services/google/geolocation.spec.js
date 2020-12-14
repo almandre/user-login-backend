@@ -1,7 +1,7 @@
 /* eslint-disable no-undef */
 const axios = require('axios').default;
 
-const geolocationService = require('../../../../src/services/google/geolocation');
+const geolocationService = require('../../../src/services/google/geolocation');
 
 const geolocate = () => ({
     data: {

@@ -2,8 +2,8 @@
 const httpStatus = require('http-status-codes');
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
-const userController = require('../../../src/user/user.controller');
-const geolocationService = require('../../../src/services/google/geolocation');
+const userController = require('../../src/user/user.controller');
+const geolocationService = require('../../src/services/google/geolocation');
 
 const user = require('./payloads/user.json');
 const userLogin = require('./payloads/userLogin.json');
@@ -11,7 +11,7 @@ const userId = require('./payloads/userId.json');
 const userElements = require('./payloads/userElements.json');
 const userSecurityElements = require('./payloads/userSecurityElements.json');
 
-jest.mock('../../../src/user/user.model');
+jest.mock('../../src/user/user.model');
 
 describe('user.controller', () => {
     describe('signup', () => {

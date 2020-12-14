@@ -4,8 +4,8 @@ const supertest = require('supertest');
 const httpStatus = require('http-status-codes');
 const mongoose = require('mongoose');
 
-const app = require('../../../src/app');
-const User = require('../../../src/user/user.model');
+const app = require('../../src/app');
+const User = require('../../src/user/user.model');
 const dummyUser = require('./payloads/user.json');
 
 const request = supertest.agent(app.server);

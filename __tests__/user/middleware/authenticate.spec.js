@@ -1,8 +1,8 @@
 /* global jest, describe, test, expect, beforeEach */
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
-const { token, config } = require('../../../../src/commons');
-const userMiddleware = require('../../../../src/user/middleware');
+const { token, config } = require('../../../src/commons');
+const userMiddleware = require('../../../src/user/middleware');
 
 const user = require('../payloads/user.json');
 

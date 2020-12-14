@@ -2,13 +2,13 @@
 const httpStatus = require('http-status-codes');
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
-const loginUser = require('../../../../src/user/handlers/login-user');
+const loginUser = require('../../../src/user/handlers/login-user');
 
 const userLogin = require('../payloads/userLogin.json');
 const userElements = require('../payloads/userElements.json');
 const userSecurityElements = require('../payloads/userSecurityElements.json');
 
-jest.mock('../../../../src/user/user.model');
+jest.mock('../../../src/user/user.model');
 
 describe('login-user', () => {
     describe('loginUser', () => {

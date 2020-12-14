@@ -2,7 +2,7 @@
 const httpStatus = require('http-status-codes');
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
-const userMiddleware = require('../../../../src/user/middleware');
+const userMiddleware = require('../../../src/user/middleware');
 
 const userLogin = require('../payloads/userLogin.json');
 
