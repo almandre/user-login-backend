@@ -18,7 +18,7 @@ async function generateToken(ctx, next) {
         token: _token
     };
 
-    ctx.set('authorization', _token);
+    ctx.set('Authorization', _token);
 }
 
 module.exports = generateToken;
