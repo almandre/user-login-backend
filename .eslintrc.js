@@ -19,7 +19,6 @@ module.exports = {
       'linebreak-style': 0,
       'comma-dangle': 0,
       indent: 0,
-      'eol-last': 0,
       'no-return-await': 0,
       'dot-notation': 0
     },
