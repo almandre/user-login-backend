@@ -8,6 +8,7 @@
     "test": "jest --silent --testPathIgnorePatterns e2e-spec.js",
     "coverage": "jest --silent --testPathIgnorePatterns e2e-spec.js --coverage",
     "e2e": "jest --silent e2e-spec.js --coverage",
+    "test:all": "jest --silent",
     "lint": "eslint ."
   },
   "author": "",
