@@ -76,4 +76,23 @@ describe('user.controller', () => {
             expect(Object.keys(ctx.body)).not.toEqual(expect.arrayContaining(userSecurityElements));
         });
     });
+
+    describe('logout', () => {
+        test('should logout the user', async () => {
+            const ctx = createMockContext({
+                session: {
+                    user: {
+                        id: userId,
+                        name: user.name,
+                        token: 'user-token'
+                    }
+                }
+            });
+
+            await userController.logout(ctx);
+
+            expect(ctx.session).toBe(null);
+            expect(ctx.status).toBe(httpStatus.NO_CONTENT);
+        });
+    });
 });
