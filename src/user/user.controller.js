@@ -48,6 +48,18 @@ async function get(ctx) {
 
 /**
  *
+ * @param {import('koa-router').RouterContext} ctx Koa Router Context
+ */
+async function deleteUser(ctx) {
+    const { id } = ctx.params;
+
+    await userHandlers.deleteUser(ctx, id);
+
+    ctx.status = httpStatus.NO_CONTENT;
+}
+
+/**
+ *
  * @param {import('koa-router').RouterContext} ctx
  */
 async function logout(ctx) {
@@ -60,5 +72,6 @@ module.exports = {
     signup,
     login,
     get,
+    deleteUser,
     logout
 };

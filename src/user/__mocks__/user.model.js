@@ -107,7 +107,22 @@ const findOneAndUpdate = async (cond, doc, queryOptions) => {
     return user;
 };
 
+const deleteOne = async (cond) => {
+    let deletedCount = 0;
+
+    if (cond) {
+        const { _id } = cond;
+
+        if (_id === '5fd6c44ad1c1a12e888c2699') {
+            deletedCount = 1;
+        }
+    }
+
+    return { deletedCount };
+};
+
 model.findOne = findOne;
 model.findOneAndUpdate = findOneAndUpdate;
+model.deleteOne = deleteOne;
 
 module.exports = model;

@@ -8,6 +8,7 @@ const geolocationService = require('../../src/services/google/geolocation');
 const user = require('./payloads/user.json');
 const userLogin = require('./payloads/userLogin.json');
 const userId = require('./payloads/userId.json');
+const userIdForDelete = require('./payloads/userIdForDelete.json');
 const userElements = require('./payloads/userElements.json');
 const userSecurityElements = require('./payloads/userSecurityElements.json');
 
@@ -74,6 +75,22 @@ describe('user.controller', () => {
 
             expect(Object.keys(ctx.body)).toEqual(expect.arrayContaining(userElements));
             expect(Object.keys(ctx.body)).not.toEqual(expect.arrayContaining(userSecurityElements));
+        });
+    });
+
+    describe('deleteUser', () => {
+        test('should delete the user', async () => {
+            const ctx = createMockContext({
+                customProperties: {
+                    params: {
+                        id: userIdForDelete
+                    }
+                }
+            });
+
+            await userController.deleteUser(ctx);
+
+            expect(ctx.status).toBe(httpStatus.NO_CONTENT);
         });
     });
 

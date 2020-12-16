@@ -21,7 +21,13 @@ router.get('/:id',
     userMiddleware.validateId,
     userController.get);
 
+router.delete('/:id',
+    userMiddleware.authenticate,
+    userMiddleware.validateId,
+    userController.deleteUser);
+
 router.post('/logout',
+    userMiddleware.authenticate,
     userController.logout);
 
 module.exports = router;
