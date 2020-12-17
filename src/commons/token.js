@@ -2,21 +2,20 @@ const jwt = require('jsonwebtoken');
 const config = require('./config');
 
 const expiresIn = config.JWT.EXPIRESIN;
+const defaultOptions = { expiresIn };
+const prefix = 'Bearer';
 
-// eslint-disable-next-line no-underscore-dangle
-const _options = { expiresIn };
-
-const format = (token) => `Bearer ${token}`;
+const format = (token) => `${prefix} ${token}`;
 
 const extract = (token) => {
     if (typeof token === 'string' && token.length > 0) {
-        return token.split('Bearer')[1].trim();
+        return token.split(prefix)[1].trim();
     }
 
     return token;
 };
 
-function generate(payload, secret, options = _options) {
+function generate(payload, secret, options = defaultOptions) {
     // eslint-disable-next-line no-underscore-dangle
     const data = (payload._doc) ? { ...payload._doc } : { ...payload };
 
@@ -27,8 +26,8 @@ function generate(payload, secret, options = _options) {
     return format(token);
 }
 
-function verify(formatToken, secret, options = _options) {
-    const token = extract(formatToken);
+function verify(formatedToken, secret, options = defaultOptions) {
+    const token = extract(formatedToken);
 
     const decodedToken = jwt.verify(token, secret, options);
 
