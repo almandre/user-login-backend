@@ -1,20 +1,18 @@
 const httpStatus = require('http-status-codes');
 
 const userHandlers = require('./handlers');
-const geolocationService = require('../services/google/geolocation');
+const { geolocationAPI } = require('../third-party/google');
 
 /**
  *
  * @param {import('koa-router').RouterContext} ctx Koa Router Context
  */
 async function signup(ctx) {
-    const req = ctx.request.body;
+    const { body } = ctx.request;
 
-    const geolocation = await geolocationService.geolocate();
+    const geolocation = await geolocationAPI.geolocate();
 
-    if (geolocation) {
-        req.geolocation = geolocation;
-    }
+    const req = { ...body, geolocation };
 
     const user = await userHandlers.signupUser(ctx, req);
 
@@ -60,7 +58,7 @@ async function deleteUser(ctx) {
 
 /**
  *
- * @param {import('koa-router').RouterContext} ctx
+ * @param {import('koa-router').RouterContext} ctx Koa Router Context
  */
 async function logout(ctx) {
     ctx.session = null;

@@ -3,12 +3,11 @@ const httpStatus = require('http-status-codes');
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const userController = require('../../src/user/user.controller');
-const geolocationService = require('../../src/services/google/geolocation');
+const { geolocationAPI } = require('../../src/third-party/google');
 
 const user = require('./payloads/user.json');
 const userLogin = require('./payloads/userLogin.json');
 const userId = require('./payloads/userId.json');
-const userIdForDelete = require('./payloads/userIdForDelete.json');
 const userElements = require('./payloads/userElements.json');
 
 jest.mock('../../src/user/user.model');
@@ -19,7 +18,7 @@ describe('user.controller', () => {
 
         beforeEach(() => {
             geolocate = jest
-                .spyOn(geolocationService, 'geolocate')
+                .spyOn(geolocationAPI, 'geolocate')
                 .mockReturnValue(null)
                 .mockName('geolocate');
         });
@@ -76,10 +75,12 @@ describe('user.controller', () => {
 
     describe('deleteUser', () => {
         test('should delete the user', async () => {
+            const id = '5fd6c44ad1c1a12e888c2699';
+
             const ctx = createMockContext({
                 customProperties: {
                     params: {
-                        id: userIdForDelete
+                        id
                     }
                 }
             });

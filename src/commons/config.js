@@ -20,11 +20,13 @@ module.exports = {
         EXPIRESIN: process.env.JWT_EXPIRESIN || 1800000
     },
     GOOGLE: {
-        API: {
-            KEY: process.env.GOOGLE_API_KEY
-        },
+        API_KEY: process.env.GOOGLE_API_KEY,
+        BASE_URL: process.env.GOOGLE_BASE_URL || 'https://www.googleapis.com',
+        TIMEOUT: Number(process.env.GOOGLE_TIMEOUT) || 2000,
         GEOLOCATION: {
-            URI: process.env.GOOGLE_GEOLOCATION_URI || 'https://www.googleapis.com/geolocation/v1/geolocate'
+            PATH: {
+                GEOLOCATE: process.env.GOOGLE_GEOLOCATION_GEOLOCATE_PATH || '/geolocation/v1/geolocate'
+            }
         }
     }
 };
