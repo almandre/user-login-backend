@@ -8,8 +8,8 @@ const prefix = 'Bearer';
 const format = (token) => `${prefix} ${token}`;
 
 const extract = (token) => {
-    if (typeof token === 'string' && token.length > 0) {
-        return token.split(prefix)[1].trim();
+    if (typeof token === 'string' && token.indexOf(prefix) === 0) {
+        return token.substring(prefix.length).trim();
     }
 
     return token;
