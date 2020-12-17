@@ -4,16 +4,16 @@ const mongoose = require('mongoose');
 
 const { deleteUser } = require('../../../src/user/handlers');
 
-const userIdForDelete = require('../payloads/userIdForDelete.json');
-
 jest.mock('../../../src/user/user.model');
 
 describe('delete-user', () => {
+    const userId = '5fd6c44ad1c1a12e888c2699';
+
     describe('deleteUser', () => {
         test('should delete the user sucessfully', async () => {
             const ctx = createMockContext();
 
-            await deleteUser(ctx, userIdForDelete);
+            await deleteUser(ctx, userId);
 
             expect(ctx.throw).toBeCalledTimes(0);
         });
