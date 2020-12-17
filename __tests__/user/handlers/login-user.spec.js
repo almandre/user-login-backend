@@ -6,7 +6,6 @@ const loginUser = require('../../../src/user/handlers/login-user');
 
 const userLogin = require('../payloads/userLogin.json');
 const userElements = require('../payloads/userElements.json');
-const userSecurityElements = require('../payloads/userSecurityElements.json');
 
 jest.mock('../../../src/user/user.model');
 
@@ -18,7 +17,7 @@ describe('login-user', () => {
             const result = await loginUser(ctx, userLogin.email, userLogin.password);
 
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
-            expect(Object.keys(result)).not.toEqual(expect.arrayContaining(userSecurityElements));
+            expect(result).not.toHaveProperty('password');
         });
 
         test('should invalid the email', async () => {

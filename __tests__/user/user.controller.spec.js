@@ -10,7 +10,6 @@ const userLogin = require('./payloads/userLogin.json');
 const userId = require('./payloads/userId.json');
 const userIdForDelete = require('./payloads/userIdForDelete.json');
 const userElements = require('./payloads/userElements.json');
-const userSecurityElements = require('./payloads/userSecurityElements.json');
 
 jest.mock('../../src/user/user.model');
 
@@ -42,7 +41,6 @@ describe('user.controller', () => {
             expect(ctx.status).toBe(httpStatus.CREATED);
 
             expect(Object.keys(ctx.body)).toEqual(expect.arrayContaining(userElements));
-            expect(Object.keys(ctx.body)).not.toEqual(expect.arrayContaining(userSecurityElements));
         });
     });
 
@@ -57,7 +55,6 @@ describe('user.controller', () => {
             await userController.login(ctx);
 
             expect(Object.keys(ctx.body)).toEqual(expect.arrayContaining(userElements));
-            expect(Object.keys(ctx.body)).not.toEqual(expect.arrayContaining(userSecurityElements));
         });
     });
 
@@ -74,7 +71,6 @@ describe('user.controller', () => {
             await userController.get(ctx);
 
             expect(Object.keys(ctx.body)).toEqual(expect.arrayContaining(userElements));
-            expect(Object.keys(ctx.body)).not.toEqual(expect.arrayContaining(userSecurityElements));
         });
     });
 

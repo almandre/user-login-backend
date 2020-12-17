@@ -6,7 +6,6 @@ const getUser = require('../../../src/user/handlers/get-user');
 
 const userId = require('../payloads/userId.json');
 const userElements = require('../payloads/userElements.json');
-const userSecurityElements = require('../payloads/userSecurityElements.json');
 
 jest.mock('../../../src/user/user.model');
 
@@ -15,12 +14,12 @@ describe('get-users', () => {
         test('should get the user data', async () => {
             const ctx = createMockContext();
 
-            const projection = { password: 0, token: 0, __v: 0 };
+            const projection = { password: 0, __v: 0 };
 
             const result = await getUser(ctx, userId, projection);
 
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
-            expect(Object.keys(result)).not.toEqual(expect.arrayContaining(userSecurityElements));
+            expect(result).not.toHaveProperty('password');
         });
 
         test('should get the user data with no projection', async () => {
@@ -29,7 +28,7 @@ describe('get-users', () => {
             const result = await getUser(ctx, userId);
 
             expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
-            expect(Object.keys(result)).toEqual(expect.arrayContaining(userSecurityElements));
+            expect(result).toHaveProperty('password');
         });
 
         test('should not find any user', async () => {
