@@ -9,17 +9,16 @@ db.connect(config.MONGODB.URI);
 
 const app = new Koa();
 
-app.keys = config.KEYS;
+app.keys = config.APP.KEYS;
 app.use(session(app));
-
 app.use(bodyParser());
 app.use(error.format());
 app.use(userRouter.routes());
 
-const port = process.env.PORT;
+const port = config.APP.PORT;
 const log = () => {
-    console.log(`Environment: ${config.ENV}`);
-    console.log(`Running on port: ${config.PORT}`);
+    console.log(`Environment: ${config.APP.NODE_ENV}`);
+    console.log(`Running on port: ${port}`);
 };
 
 const server = app.listen(port, log);

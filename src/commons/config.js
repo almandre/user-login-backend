@@ -3,12 +3,14 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 module.exports = {
-    APP: process.env.APP || 'koa-user',
-    ENV: process.env.ENV || 'development',
-    PORT: process.env.PORT || 3000,
-    KEYS: [
-        'some secret hurr'
-    ],
+    APP: {
+        NAME: process.env.APP_NAME || 'koa-user',
+        NODE_ENV: process.env.APP_NODE_ENV || 'development',
+        PORT: process.env.APP_PORT || 3000,
+        KEYS: [
+            'some secret hurr'
+        ],
+    },
     MONGODB: {
         URI: process.env.MONGODB_URI || 'mongodb://localhost/koa-user'
     },
