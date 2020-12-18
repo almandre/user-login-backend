@@ -36,7 +36,7 @@ async function loginUser(ctx, email, password) {
     if (user) {
         await validatePassword(ctx, password, user.password);
 
-        user.last_login = moment().valueOf();
+        user.lastLogin = moment().valueOf();
 
         user = await User.findOneAndUpdate(cond, user, queryOptions);
     } else {

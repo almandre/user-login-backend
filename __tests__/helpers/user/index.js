@@ -5,10 +5,10 @@ const data = {
     phones: [
         {
             number: 123456789,
-            area_code: 11
+            areaCode: 11
         }
     ],
-    zip_code: '12345-678'
+    zipCode: '12345-678'
 };
 
 const properties = [
@@ -16,9 +16,9 @@ const properties = [
     'name',
     'email',
     'phones',
-    'zip_code',
-    'date_created',
-    'last_login'
+    'zipCode',
+    'dateCreated',
+    'lastLogin'
 ];
 
 const login = {

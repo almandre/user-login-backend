@@ -12,9 +12,9 @@ const UserSchema = new Schema({
     password: { type: String },
     phones: [{
         number: { type: Number },
-        area_code: { type: Number }
+        areaCode: { type: Number }
     }],
-    zip_code: { type: String },
+    zipCode: { type: String },
     geolocation: {
         location: {
             lat: { type: Number },
@@ -23,9 +23,9 @@ const UserSchema = new Schema({
         accuracy: { type: Number }
     },
     token: { type: String },
-    date_created: { type: Number, default: signupDate },
+    dateCreated: { type: Number, default: signupDate },
     date_modified: { type: Number },
-    last_login: { type: Number, default: signupDate }
+    lastLogin: { type: Number, default: signupDate }
 });
 
 module.exports = mongoose.model('User', UserSchema);

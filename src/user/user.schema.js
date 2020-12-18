@@ -5,7 +5,7 @@ const schema = Joi.object({
     email: Joi.string().trim().required(),
     password: Joi.string(),
     phones: Joi.array(),
-    zip_code: Joi.string().trim()
+    zipCode: Joi.string().trim()
 }).with('email', 'password');
 
 module.exports = { schema };

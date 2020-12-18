@@ -88,7 +88,7 @@ describe('validate-user', () => {
         });
 
         test('should require the user zip code', async () => {
-            delete options.requestBody.zip_code;
+            delete options.requestBody.zipCode;
 
             const ctx = createMockContext(options);
 
@@ -96,7 +96,7 @@ describe('validate-user', () => {
                 await userMiddleware.validateUser(ctx, next);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.BAD_REQUEST);
-                expect(err.message).toBe('"zip_code" is required');
+                expect(err.message).toBe('"zipCode" is required');
             }
 
             expect(ctx.throw).toHaveBeenCalledTimes(1);

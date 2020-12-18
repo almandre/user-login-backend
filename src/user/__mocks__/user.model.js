@@ -14,10 +14,10 @@ const mockUser = {
     phones: [
         {
             number: 123456789,
-            area_code: 11
+            areaCode: 11
         }
     ],
-    zip_code: '12345-678'
+    zipCode: '12345-678'
 };
 
 const isValidCond = (cond) => {
@@ -51,9 +51,9 @@ const findOne = async (cond, projection) => {
     // eslint-disable-next-line no-underscore-dangle
     user._id = cond._id;
 
-    user.date_created = moment().valueOf();
+    user.dateCreated = moment().valueOf();
     user.date_modified = null;
-    user.last_login = moment().valueOf();
+    user.lastLogin = moment().valueOf();
 
     if (projection) {
         if (projection.password !== 0) {
@@ -79,10 +79,10 @@ const findOneAndUpdate = async (cond, doc, queryOptions) => {
 
     const user = { ...doc };
 
-    if (!doc.date_created) {
-        user.date_created = moment().valueOf();
+    if (!doc.dateCreated) {
+        user.dateCreated = moment().valueOf();
         user.date_modified = null;
-        user.last_login = moment().valueOf();
+        user.lastLogin = moment().valueOf();
     }
 
     if (queryOptions.projection) {
