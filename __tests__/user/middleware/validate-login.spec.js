@@ -3,8 +3,7 @@ const httpStatus = require('http-status-codes');
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const userMiddleware = require('../../../src/user/middleware');
-
-const userLogin = require('../payloads/userLogin.json');
+const { login } = require('../../helpers').user;
 
 describe('validate-login', () => {
     const next = jest.fn().mockName('next');
@@ -17,7 +16,7 @@ describe('validate-login', () => {
         const options = {};
 
         beforeEach(() => {
-            options.requestBody = { ...userLogin };
+            options.requestBody = { ...login };
         });
 
         test('should validate login user login successfully', async () => {

@@ -3,13 +3,13 @@ const httpStatus = require('http-status-codes');
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const getUser = require('../../../src/user/handlers/get-user');
-
-const userId = require('../payloads/userId.json');
-const userElements = require('../payloads/userElements.json');
+const { user } = require('../../helpers');
 
 jest.mock('../../../src/user/user.model');
 
 describe('get-users', () => {
+    const userId = '5ef227e1013dce25987dcb6a';
+
     describe('getUser', () => {
         test('should get the user data', async () => {
             const ctx = createMockContext();
@@ -18,7 +18,7 @@ describe('get-users', () => {
 
             const result = await getUser(ctx, userId, projection);
 
-            expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
+            expect(Object.keys(result)).toEqual(expect.arrayContaining(user.properties));
             expect(result).not.toHaveProperty('password');
         });
 
@@ -27,7 +27,7 @@ describe('get-users', () => {
 
             const result = await getUser(ctx, userId);
 
-            expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
+            expect(Object.keys(result)).toEqual(expect.arrayContaining(user.properties));
             expect(result).toHaveProperty('password');
         });
 

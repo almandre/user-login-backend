@@ -2,8 +2,7 @@
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const userMiddleware = require('../../../src/user/middleware');
-
-const user = require('../payloads/user.json');
+const { user } = require('../../helpers');
 
 describe('user.middleware', () => {
     const next = jest.fn().mockName('next');
@@ -13,7 +12,7 @@ describe('user.middleware', () => {
             let ctx = createMockContext({
                 session: {},
                 customProperties: {
-                    body: { ...user },
+                    body: { ...user.data },
                     set: jest.fn((key, value) => {
                         ctx = { header: { [key]: value } };
                     })

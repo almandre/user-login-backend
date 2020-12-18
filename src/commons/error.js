@@ -3,7 +3,7 @@ const error = require('koa-json-error');
 
 function apply(err) {
     return {
-        mensagem: err.message
+        message: err.message
     };
 }
 

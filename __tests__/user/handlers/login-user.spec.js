@@ -3,9 +3,7 @@ const httpStatus = require('http-status-codes');
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const loginUser = require('../../../src/user/handlers/login-user');
-
-const userLogin = require('../payloads/userLogin.json');
-const userElements = require('../payloads/userElements.json');
+const { login, properties } = require('../../helpers').user;
 
 jest.mock('../../../src/user/user.model');
 
@@ -14,9 +12,9 @@ describe('login-user', () => {
         test('should login to the application', async () => {
             const ctx = createMockContext();
 
-            const result = await loginUser(ctx, userLogin.email, userLogin.password);
+            const result = await loginUser(ctx, login.email, login.password);
 
-            expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
+            expect(Object.keys(result)).toEqual(expect.arrayContaining(properties));
             expect(result).not.toHaveProperty('password');
         });
 
@@ -37,7 +35,7 @@ describe('login-user', () => {
             const ctx = createMockContext();
 
             try {
-                await loginUser(ctx, userLogin.email, '999999');
+                await loginUser(ctx, login.email, '999999');
             } catch (err) {
                 expect(err.status).toBe(httpStatus.UNAUTHORIZED);
                 expect(err.message).toBe('Invalid user or password');

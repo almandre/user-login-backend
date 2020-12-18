@@ -3,9 +3,7 @@ const httpStatus = require('http-status-codes');
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const signupUser = require('../../../src/user/handlers/signup-user');
-
-const user = require('../payloads/user.json');
-const userElements = require('../payloads/userElements.json');
+const { user } = require('../../helpers');
 
 jest.mock('../../../src/user/user.model');
 
@@ -14,12 +12,12 @@ describe('signup-user', () => {
         test('should signup a new user', async () => {
             const ctx = createMockContext();
 
-            const newUser = { ...user };
+            const newUser = { ...user.data };
             newUser.email = 'newuser@xpto.com';
 
             const result = await signupUser(ctx, newUser);
 
-            expect(Object.keys(result)).toEqual(expect.arrayContaining(userElements));
+            expect(Object.keys(result)).toEqual(expect.arrayContaining(user.properties));
             expect(result).not.toHaveProperty('password');
         });
 
@@ -27,7 +25,7 @@ describe('signup-user', () => {
             const ctx = createMockContext();
 
             try {
-                await signupUser(ctx, user);
+                await signupUser(ctx, user.data);
             } catch (err) {
                 expect(err.status).toBe(httpStatus.UNPROCESSABLE_ENTITY);
                 expect(err.message).toBe('Email already exists');

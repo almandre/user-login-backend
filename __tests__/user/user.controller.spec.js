@@ -4,11 +4,7 @@ const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const userController = require('../../src/user/user.controller');
 const { geolocationAPI } = require('../../src/third-party/google');
-
-const user = require('./payloads/user.json');
-const userLogin = require('./payloads/userLogin.json');
-const userId = require('./payloads/userId.json');
-const userElements = require('./payloads/userElements.json');
+const { user } = require('../helpers');
 
 jest.mock('../../src/user/user.model');
 
@@ -30,7 +26,7 @@ describe('user.controller', () => {
         test('should signup a new user', async () => {
             const ctx = createMockContext({
                 requestBody: {
-                    ...user
+                    ...user.data
                 }
             });
 
@@ -39,7 +35,7 @@ describe('user.controller', () => {
             expect(geolocate).toHaveBeenCalledTimes(1);
             expect(ctx.status).toBe(httpStatus.CREATED);
 
-            expect(Object.keys(ctx.body)).toEqual(expect.arrayContaining(userElements));
+            expect(Object.keys(ctx.body)).toEqual(expect.arrayContaining(user.properties));
         });
     });
 
@@ -47,29 +43,31 @@ describe('user.controller', () => {
         test('should login to the application', async () => {
             const ctx = createMockContext({
                 requestBody: {
-                    ...userLogin
+                    ...user.login
                 }
             });
 
             await userController.login(ctx);
 
-            expect(Object.keys(ctx.body)).toEqual(expect.arrayContaining(userElements));
+            expect(Object.keys(ctx.body)).toEqual(expect.arrayContaining(user.properties));
         });
     });
 
     describe('get', () => {
         test('should get the user data', async () => {
+            const id = '5ef227e1013dce25987dcb6a';
+
             const ctx = createMockContext({
                 customProperties: {
                     params: {
-                        id: userId
+                        id
                     }
                 }
             });
 
             await userController.get(ctx);
 
-            expect(Object.keys(ctx.body)).toEqual(expect.arrayContaining(userElements));
+            expect(Object.keys(ctx.body)).toEqual(expect.arrayContaining(user.properties));
         });
     });
 
@@ -95,11 +93,7 @@ describe('user.controller', () => {
         test('should logout the user', async () => {
             const ctx = createMockContext({
                 session: {
-                    user: {
-                        id: userId,
-                        name: user.name,
-                        token: 'user-token'
-                    }
+                    user: { }
                 }
             });
 
