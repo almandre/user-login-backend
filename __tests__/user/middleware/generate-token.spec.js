@@ -2,7 +2,7 @@
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const userMiddleware = require('../../../src/user/middleware');
-const { user } = require('../../helpers');
+const { user } = require('../../../helpers');
 
 describe('user.middleware', () => {
     const next = jest.fn().mockName('next');

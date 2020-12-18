@@ -3,7 +3,7 @@ const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const { token, config } = require('../../../src/commons');
 const userMiddleware = require('../../../src/user/middleware');
-const { user } = require('../../helpers');
+const { user } = require('../../../helpers');
 
 const secret = config.JWT.SECRET;
 

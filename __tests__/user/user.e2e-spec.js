@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 
 const app = require('../../src/app');
 const User = require('../../src/user/user.model');
-const { formatError, contentType, user } = require('../helpers');
+const { formatError, contentType, user } = require('../../helpers');
 
 const request = supertest.agent(app.server);
 

@@ -3,7 +3,7 @@ const httpStatus = require('http-status-codes');
 const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const loginUser = require('../../../src/user/handlers/login-user');
-const { login, properties } = require('../../helpers').user;
+const { login, properties } = require('../../../helpers').user;
 
 jest.mock('../../../src/user/user.model');
 

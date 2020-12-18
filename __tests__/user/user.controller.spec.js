@@ -4,7 +4,7 @@ const { createMockContext } = require('@shopify/jest-koa-mocks');
 
 const userController = require('../../src/user/user.controller');
 const { geolocationAPI } = require('../../src/third-party/google');
-const { user } = require('../helpers');
+const { user } = require('../../helpers');
 
 jest.mock('../../src/user/user.model');
 
