@@ -28,8 +28,8 @@ async function validatePassword(ctx, data, encrypted) {
  */
 async function loginUser(ctx, email, password) {
     const cond = { email };
-    const projection = { token: 0, __v: 0 };
-    const queryOptions = { new: true, projection: { password: 0, token: 0, __v: 0 } };
+    const projection = { __v: 0 };
+    const queryOptions = { new: true, projection: { password: 0, __v: 0 } };
 
     let user = await User.findOne(cond, projection);
 

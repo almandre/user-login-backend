@@ -39,7 +39,7 @@ async function login(ctx) {
 async function get(ctx) {
     const { id } = ctx.params;
 
-    const user = await userHandlers.getUser(ctx, id, { password: 0, token: 0, __v: 0 });
+    const user = await userHandlers.getUser(ctx, id, { password: 0, __v: 0 });
 
     ctx.body = user;
 }

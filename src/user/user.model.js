@@ -24,7 +24,6 @@ const UserSchema = new Schema({
     },
     token: { type: String },
     dateCreated: { type: Number, default: signupDate },
-    date_modified: { type: Number },
     lastLogin: { type: Number, default: signupDate }
 });
 

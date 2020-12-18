@@ -1,70 +1,45 @@
-/* eslint-disable no-undef */
+/* eslint-disable no-underscore-dangle */
+/* global jest */
 const moment = require('moment');
 const bCrypt = require('bcrypt');
 
-const { token, config } = require('../../commons');
+const { data } = require('../../../helpers').user;
 
 const model = jest.createMockFromModule('../user.model');
 
-const secret = config.JWT.SECRET;
+const isValid = (cond) => {
+    let result;
 
-const mockUser = {
-    name: 'User 1',
-    email: 'user1@xpto.com',
-    phones: [
-        {
-            number: 123456789,
-            areaCode: 11
-        }
-    ],
-    zipCode: '12345-678'
+    const { _id, email } = cond;
+
+    if (_id) {
+        result = true;
+    } else if (email && email !== 'newuser@xpto.com') {
+        result = true;
+    }
+
+    return result;
 };
 
-const isValidCond = (cond) => {
-    const newUser = 'newuser@xpto.com';
-    const unknownUser = '5ef4b7dafb58aa05b0bf74a8';
-
-    // eslint-disable-next-line no-underscore-dangle
-    if (!cond._id && !cond.email) {
-        return false;
-    }
-
-    // eslint-disable-next-line no-underscore-dangle
-    if (cond._id === unknownUser) {
-        return false;
-    }
-
-    if (cond.email === newUser) {
-        return false;
-    }
-
-    return true;
-};
-
-const findOne = async (cond, projection) => {
-    if (!isValidCond(cond)) {
-        return null;
-    }
-
-    const user = { ...mockUser };
-
-    // eslint-disable-next-line no-underscore-dangle
-    user._id = cond._id;
-
-    user.dateCreated = moment().valueOf();
-    user.date_modified = null;
-    user.lastLogin = moment().valueOf();
+const createUser = async (_id, source, projection) => {
+    const user = {
+        _id,
+        ...source,
+        dateCreated: moment().valueOf(),
+        lastLogin: moment().valueOf()
+    };
 
     if (projection) {
-        if (projection.password !== 0) {
+        const { password, __v } = projection;
+
+        if (password === 0) {
+            delete user.password;
+        } else {
             user.password = await bCrypt.hash('123456', 10);
         }
-        if (projection.token !== 0) {
-            user.token = token.generate(user, secret);
-        }
-        // eslint-disable-next-line no-underscore-dangle
-        if (projection.__v !== 0) {
-            // eslint-disable-next-line no-underscore-dangle
+        if (__v === 0) {
+            delete user.__v;
+        } else {
             user.__v = 0;
         }
     }
@@ -72,38 +47,25 @@ const findOne = async (cond, projection) => {
     return user;
 };
 
-const findOneAndUpdate = async (cond, doc, queryOptions) => {
-    if (!isValidCond(cond)) {
-        return null;
-    }
+const findOne = async (cond, projection) => {
+    if (!isValid(cond)) { return null; }
 
-    const user = { ...doc };
+    const { _id } = cond;
 
-    if (!doc.dateCreated) {
-        user.dateCreated = moment().valueOf();
-        user.date_modified = null;
-        user.lastLogin = moment().valueOf();
-    }
+    const user = await createUser(_id, data, projection);
 
-    if (queryOptions.projection) {
-        if (queryOptions.projection.password === 0) {
-            delete user.password;
-        }
-        if (queryOptions.projection.token === 0) {
-            delete user.token;
-        }
-        // eslint-disable-next-line no-underscore-dangle
-        if (queryOptions.projection.__v === 0) {
-            // eslint-disable-next-line no-underscore-dangle
-            delete user.__v;
-        }
-    }
+    return user;
+};
 
-    if (!queryOptions.new) {
-        return doc;
-    }
+const findOneAndUpdate = async (cond, doc, options) => {
+    if (!isValid(cond)) { return null; }
 
-    // eslint-disable-next-line new-cap
+    const { _id } = cond;
+
+    const { projection } = options;
+
+    const user = await createUser(_id, doc, projection);
+
     return user;
 };
 

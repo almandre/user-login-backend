@@ -29,7 +29,7 @@ async function emailExist(ctx, email) {
  */
 async function signupUser(ctx, req) {
     const cond = { _id: Types.ObjectId() };
-    const projection = { password: 0, token: 0, __v: 0 };
+    const projection = { password: 0, __v: 0 };
     const queryOptions = { upsert: true, new: true, projection };
 
     await emailExist(ctx, req.email);
