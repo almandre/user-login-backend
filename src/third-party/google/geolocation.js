@@ -14,15 +14,19 @@ const logError = (response) => {
 };
 
 async function geolocate() {
-    let response;
+    let geolocation;
 
     try {
-        response = await googleAPIs.post(path.GEOLOCATE, null, requestConfig);
+        const response = await googleAPIs.post(path.GEOLOCATE, null, requestConfig);
+
+        if (response) {
+            geolocation = response.data;
+        }
     } catch (error) {
         logError(error.response);
     }
 
-    return response ? response.data : response;
+    return geolocation;
 }
 
 module.exports = {
