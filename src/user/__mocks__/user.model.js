@@ -1,11 +1,15 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-underscore-dangle */
 /* global jest */
 const moment = require('moment');
-const bCrypt = require('bcrypt');
 
 const { data } = require('../../../helpers').user;
 
 const model = jest.createMockFromModule('../user.model');
+
+const newEmail = 'newuser@xpto.com';
+const deleteId = '5fd6c44ad1c1a12e888c2699';
+const encryptedPassword = '$2b$10$on0CU1vmV1BMu97VsKIxXOJq8MG4WlG0giXxGNgpyPNF26ha6rIWu';
 
 const isValid = (cond) => {
     let result;
@@ -14,14 +18,22 @@ const isValid = (cond) => {
 
     if (_id) {
         result = true;
-    } else if (email && email !== 'newuser@xpto.com') {
+    } else if (email && email !== newEmail) {
         result = true;
     }
 
     return result;
 };
 
-const createUser = async (_id, source, projection) => {
+const setProjection = (user, property, key, value) => {
+    if (property === 0) {
+        delete user[key];
+    } else {
+        user[key] = value;
+    }
+};
+
+const createUser = (_id, source, projection) => {
     const user = {
         _id,
         ...source,
@@ -32,50 +44,42 @@ const createUser = async (_id, source, projection) => {
     if (projection) {
         const { password, __v } = projection;
 
-        if (password === 0) {
-            delete user.password;
-        } else {
-            user.password = await bCrypt.hash('123456', 10);
-        }
-        if (__v === 0) {
-            delete user.__v;
-        } else {
-            user.__v = 0;
-        }
+        setProjection(user, password, 'password', encryptedPassword);
+        setProjection(user, __v, '__v', 0);
     }
 
     return user;
 };
 
-const findOne = async (cond, projection) => {
+const findOne = (cond, projection) => {
     if (!isValid(cond)) { return null; }
 
     const { _id } = cond;
 
-    const user = await createUser(_id, data, projection);
+    const user = createUser(_id, data, projection);
 
     return user;
 };
 
-const findOneAndUpdate = async (cond, doc, options) => {
+const findOneAndUpdate = (cond, doc, options) => {
     if (!isValid(cond)) { return null; }
 
     const { _id } = cond;
 
     const { projection } = options;
 
-    const user = await createUser(_id, doc, projection);
+    const user = createUser(_id, doc, projection);
 
     return user;
 };
 
-const deleteOne = async (cond) => {
+const deleteOne = (cond) => {
     let deletedCount = 0;
 
     if (cond) {
         const { _id } = cond;
 
-        if (_id === '5fd6c44ad1c1a12e888c2699') {
+        if (_id === deleteId) {
             deletedCount = 1;
         }
     }
