@@ -1,4 +1,4 @@
-## Koa User
+## User Registration
 Service application that exposes a RESTful API for user registration, login and fetch.
 All endpoints only send and receive in JSON format and the web service persists the user data along with the token.
 

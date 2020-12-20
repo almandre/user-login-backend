@@ -4,7 +4,7 @@ dotenv.config();
 
 module.exports = {
     APP: {
-        NAME: process.env.APP_NAME || 'koa-user',
+        NAME: process.env.APP_NAME || 'user-registration',
         NODE_ENV: process.env.APP_NODE_ENV || 'development',
         PORT: process.env.APP_PORT || 3000,
         KEYS: [
@@ -12,7 +12,7 @@ module.exports = {
         ],
     },
     MONGODB: {
-        URI: process.env.MONGODB_URI || 'mongodb://localhost/koa-user'
+        URI: process.env.MONGODB_URI || 'mongodb://localhost/user-registration'
     },
     BCRYPT: {
         SALTROUNDS: process.env.BCRYPT_SALTROUNDS || 10
